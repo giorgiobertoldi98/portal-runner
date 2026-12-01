@@ -43,11 +43,12 @@ Each kind of knowledge has one home, so no file grows into a dump and each note 
 ## Running it
 - Quick start: `task` (or `task run`) serves the repo root and opens the browser; `task serve` skips the browser; `task run PORT=3000` changes the port (default 8000). Requires [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/) (uv provides Python; no packages are installed).
 - ES modules don't load from `file://`. Manually: `python3 -m http.server 8000`, then open http://localhost:8000.
+- `task screens` checks every screen's layout at the agreed sizes (`tools/check_screens.py`; Playwright is fetched through uv for this check only, never a game dependency).
 - To try it on a phone: same Wi-Fi, open `http://<computer-ip>:8000` (landscape).
 
 ## Non-negotiables (details in GAME.md)
 - Landscape only, on mobile and PC. No portrait layouts; portrait shows the rotate notice.
-- Think flexibly about screen sizes from the start (relative units, no fixed assumptions), but only check these while developing: a standard PC (1280×720) and a standard smartphone held sideways, both full screen (667×375, touch emulated) and with the browser's bars showing (667×270, touch emulated: the address and status bars take about 100px of a phone's landscape height). Every screen must work both with and without the browser's bars. Check for overlap, clipping and unwanted scrolling before calling a change done. Wider coverage (tablets, large monitors, near-square windows) is a pass for the end of development.
+- Think flexibly about screen sizes from the start (relative units, no fixed assumptions), but only check these while developing: a standard PC (1280×720) and a standard smartphone held sideways, both full screen (667×375, touch emulated) and with the browser's bars showing (667×270, touch emulated: the address and status bars take about 100px of a phone's landscape height). Every screen must work both with and without the browser's bars. Check for overlap, clipping and unwanted scrolling before calling a change done: `task screens` checks every screen at these sizes and at wider ones (laptop, tablet, large monitors) and saves screenshots to look over. The interface scales with the screen through one dial (`.claude/rules/layout.md`), so those wider sizes should hold too; fix what the check finds there.
 - Every build must work on mobile (touch) and PC (keyboard + mouse).
 - One game mode, no difficulty levels, no stamina, no speed ramps over time; speeds are fractions of V.
 - Never show level numbers to the player; worlds are named only.
