@@ -204,12 +204,14 @@ export class MapView {
     else { this.releaseDial(); this.target = null; this.chartPtrs?.clear(); this.el.querySelector('.map-chart').classList.remove('dragging'); }
   }
 
-  // fit the square chart into the scroll: as tall as the sheet allows, keeping room beside it for the legend and the dial
+  // fit the square chart into the scroll: as tall as the sheet allows, keeping room beside it for what the side pages
+  // hold (the title's longest word, the legend, the gesture lines, the dial), measured, so a longer translation or a
+  // squarer screen shrinks the chart rather than breaking a word
   layout() {
     const w = this.sheet.clientWidth, h = this.sheet.clientHeight;
     if (!w || !h) return;
     const pad = Math.round(Math.min(26, Math.max(10, h * 0.035)));
-    const side = w < 900 ? 118 : 150;
+    const side = Math.max(w < 900 ? 118 : 150, this.sideNeed());
     const cs = Math.max(120, Math.floor(Math.min(h - 2 * pad, w - 2 * side)));
     const dpr = Math.min(devicePixelRatio || 1, 2);
     this.sheet.style.setProperty('--chart', cs + 'px');
@@ -218,6 +220,25 @@ export class MapView {
       this.canvas.width = this.canvas.height = Math.round(cs * dpr);
       this.rendered = null;
     }
+  }
+
+  // the width the widest side page needs: its contents kept on one line (the title may wrap, but only between words)
+  sideNeed() {
+    let need = 0;
+    for (const page of this.sheet.querySelectorAll('.map-side')) {
+      const ps = getComputedStyle(page), padX = parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight);
+      for (const el of page.children) {
+        let wide = el.scrollWidth;
+        if (el.classList.contains('map-title')) {
+          const ts = getComputedStyle(el), g = (this.measure ||= document.createElement('canvas').getContext('2d'));
+          g.font = `${ts.fontWeight} ${ts.fontSize} ${ts.fontFamily}`;
+          const spacing = parseFloat(ts.letterSpacing) || 0;
+          wide = Math.max(...el.textContent.split(/\s+/).map((word) => g.measureText(word).width + spacing * word.length));
+        }
+        need = Math.max(need, Math.ceil(wide + padX + 2));
+      }
+    }
+    return need;
   }
 
   // the world sampled once: ground height, and lake / cliff weights (blended, so their edges stay smooth when zoomed)

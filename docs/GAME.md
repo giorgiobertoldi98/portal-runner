@@ -35,6 +35,7 @@ General principles that guide every design decision. New ones are added here as 
 - **Landscape only**, on mobile and on PC. Every screen (menu, Settings, the run, the note, the map, the controls card, pause and end screens) is designed for a screen wider than it is tall.
 - On a screen taller than it is wide (a phone held upright, or a PC window narrower than it is tall) a full-screen notice covers everything: a phone icon turning sideways, "This game plays sideways" and, on touch, "Turn your device to landscape. If it doesn't rotate, switch off rotation lock" (on PC: "Make the window wider than it is tall"). Nothing is drawn behind it. A run in progress pauses, so turning the phone back shows the pause screen and nothing happens until you press Resume.
 - Browsers don't let a page lock the orientation (outside fullscreen), which is why the game blocks portrait with the notice instead of rotating itself.
+- The interface grows and shrinks with the screen and keeps its proportions, from a phone to a large monitor (on touch screens it never gets smaller than on a laptop, so it stays easy to tap).
 - Every screen must look right on small and large screens alike, and on a phone whether or not the browser's bars (address bar, status bar) are showing: nothing overlaps, is cut off or scrolls where it shouldn't, and controls stay comfortable to reach on touch.
 
 ## Structure
