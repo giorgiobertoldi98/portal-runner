@@ -59,7 +59,7 @@ General principles that guide every design decision. New ones are added here as 
 - **Debug** (every switch off by default, remembered on its own and left alone by Reset to defaults):
   - General, **Start with all items**: every world starts with all the items it lets you find already among your items (in the Glacier: the note and the explorers' map), quietly: none glows or opens by itself, and the first one is selected (without showing it); the paper in the snow and the map on the crate are gone, and the storm devices don't shift as they do when you take the map. Everything else plays as normal. It applies from the next world you enter.
   - Every world, **Start with all gems**: that world starts with you carrying every gem its portal needs (none lie on the ground), at the usual carrying speed.
-- **Language**: the game starts in the browser's language when it has it, otherwise in English. The choice appears only once the game speaks more than one language: each language named in itself, and choosing one restarts the game at the menu in that language (settings are kept). Reset to defaults leaves it alone. Key names (WASD, Shift, Space, Q, Esc, M, A / D) are the same in every language.
+- **Language**: the game starts in the browser's language when it has it, otherwise in English. The choice appears only once the game speaks more than one language: each language named in itself, and choosing one restarts the game at the menu in that language (settings are kept). Reset to defaults leaves it alone. Key names are written as that language's keyboards print them (in Italian, Shift is Maiusc and Space is Spazio); the rest (WASD, Q, Esc, M, A / D) are the same in every language.
 - Hints that quote your carrying speeds (Yeti approach speed, storm close chase) update to match the speed lost per gem.
 - **Worlds** (each in its own tab):
   - Every world: gems needed (3, range 1–12; exactly this many gems are hidden in the world), and gem distance from the safe zone (50 m, 0–150; see Gems).
@@ -108,8 +108,8 @@ Every toast in the game (see Design principles: anything that can be shown inste
 - **"Jump in, my friend"**: the moment the last gem goes into the first world's portal and it opens (other worlds' portals open without it).
 - **"Heavier than it looks, huh?"**: the first time you pick up a gem in the first world, once per run (not again after dropping it or being caught).
 - **"<Hunter> caught you — n lives left · m gems dropped"**: after a catch with lives left; the gems part only if you were carrying some (plus a world's own respawn note, if it has one).
-- **"Snow storm! Look who's coming..."** (Glacier): the first storm each time the Glacier is set up.
-- **"You have found my refuge, I see"** (Glacier): once per run, as you walk out of the map's room with the map you have just taken there (not if you came in already holding it).
+- **"Snow storm! Don't wait for it..."** (Glacier): the first storm each time the Glacier is set up.
+- **"You have found my refuge"** (Glacier): once per run, as you walk out of the map's room with the map you have just taken there (not if you came in already holding it).
 
 ## Scale
 - The player is 1.8 m tall.

@@ -15,7 +15,7 @@ export default {
     general: 'General',
     language: 'Language',
     debug: 'Debug',
-    debugItems: { label: 'Start with all items', hint: 'Every world starts with all the items it lets you find (the note, the map).' },
+    debugItems: { label: 'Start with all items', hint: 'Every world starts with all the items it lets you find.' },
     debugGems: { label: 'Start with all gems', hint: 'Start this world carrying every gem its portal needs.' },
     applyNext: 'Changes apply from the next run.',
     done: 'Done',
