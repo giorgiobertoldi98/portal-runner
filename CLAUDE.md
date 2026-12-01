@@ -47,7 +47,7 @@ Each kind of knowledge has one home, so no file grows into a dump and each note 
 
 ## Non-negotiables (details in GAME.md)
 - Landscape only, on mobile and PC. No portrait layouts; portrait shows the rotate notice.
-- Think flexibly about screen sizes from the start (relative units, no fixed assumptions), but only check two while developing: a standard PC (1280×720) and a standard smartphone held sideways (667×375, touch emulated). Check for overlap, clipping and unwanted scrolling before calling a change done. Wider coverage (tablets, large monitors, near-square windows) is a pass for the end of development.
+- Think flexibly about screen sizes from the start (relative units, no fixed assumptions), but only check these while developing: a standard PC (1280×720) and a standard smartphone held sideways, both full screen (667×375, touch emulated) and with the browser's bars showing (667×270, touch emulated: the address and status bars take about 100px of a phone's landscape height). Every screen must work both with and without the browser's bars. Check for overlap, clipping and unwanted scrolling before calling a change done. Wider coverage (tablets, large monitors, near-square windows) is a pass for the end of development.
 - Every build must work on mobile (touch) and PC (keyboard + mouse).
 - One game mode, no difficulty levels, no stamina, no speed ramps over time; speeds are fractions of V.
 - Never show level numbers to the player; worlds are named only.

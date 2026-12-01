@@ -305,13 +305,14 @@ button.ghost { margin-top: 8px; background: transparent; color: #fff; border: 1p
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 #screen-settings .settings { width: min(1100px, 100%); height: 100%; min-height: 0; margin: 0 auto; display: grid; grid-template-columns: clamp(170px, 24vw, 250px) minmax(0, 1fr); gap: clamp(14px, 3vw, 36px); }
 .set-side { display: flex; flex-direction: column; min-height: 0; padding-top: clamp(4px, 2vh, 20px); }
-.set-side h2 { font-size: clamp(24px, 3.6vw, 34px); margin: 0 0 clamp(8px, 2.4vh, 20px); color: var(--ink); }
-.set-tabs { display: flex; flex-direction: column; gap: 4px; }
-.set-tabs button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-left: 3px solid transparent; border-radius: 4px 10px 10px 4px; background: transparent; color: var(--ink-soft); font: 600 15px Inter, sans-serif; text-align: left; cursor: pointer; }
+.set-side h2 { flex: none; font-size: clamp(24px, 3.6vw, 34px); margin: 0 0 clamp(8px, 2.4vh, 20px); color: var(--ink); }
+/* the tabs grow with the worlds: when the column runs out of height they scroll, so Done and Reset never leave the screen */
+.set-tabs { display: flex; flex-direction: column; gap: 4px; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.set-tabs button { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-left: 3px solid transparent; border-radius: 4px 10px 10px 4px; background: transparent; color: var(--ink-soft); font: 600 15px Inter, sans-serif; text-align: left; cursor: pointer; }
 .set-tabs .dab { flex: none; width: 12px; height: 12px; border-radius: 50% 40% 55% 45%; background: var(--tab); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
 .set-tabs button.sel { color: var(--ink); border-left-color: var(--ink); background: color-mix(in srgb, var(--tab, #8a7356) 26%, var(--page-fill)); }
 @media (hover: hover) { .set-tabs button:not(.sel):hover { color: var(--ink); background: var(--page-fill); } }
-.set-foot { margin-top: auto; padding-top: 12px; }
+.set-foot { flex: none; margin-top: auto; padding-top: 12px; }
 .set-foot .hint { margin: 0 0 10px; font-size: 12px; color: var(--ink-soft); opacity: 1; }
 .set-foot button.primary, .set-foot button.ghost { padding: 11px; border-radius: 12px; font-size: 14px; }
 .set-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: clamp(4px, 2vh, 20px) 6px 12px 0;
@@ -406,6 +407,16 @@ button.ghost { margin-top: 8px; background: transparent; color: #fff; border: 1p
   .card.paper.beyond .stats b { font-size: 15px; }
   .card.paper.beyond .stats span { font-size: 9.5px; }
 }
+/* with the browser's bars showing (~270px tall) */
+@media (max-height: 360px) {
+  #screen-beyond { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
+  .card.paper.beyond { padding-block: 8px; }
+  .beyond-copy { gap: 7px; }
+  .card.paper.beyond h2 { font-size: 18px; }
+  .beyond-text { font-size: 17px; }
+  .card.paper.beyond .stats div { padding: 4px 6px; }
+  .card.paper.beyond .beyond-btns button { padding: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { .beyond-swirl *, .beyond-art * { animation: none !important; } }
 
 /* the pause card's small system buttons (sound, controls), inked like the card's other controls */
@@ -453,6 +464,17 @@ body.touch .help-cols .k { width: 72px; justify-content: center; }   /* gestures
   #screen-settings .setting { padding: 8px 10px; font-size: 13px; }
   #screen-settings .setting .ctl .step { width: 32px; height: 32px; }
   #screen-settings .setting .ctl b { min-width: 56px; }
+}
+/* the same phone with the browser's bars showing (~270px tall): tighter still, and a wider column so the hint and
+   Reset keep to one line each */
+@media (max-height: 360px) {
+  #screen-settings { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
+  #screen-settings .settings { grid-template-columns: clamp(170px, 34vw, 250px) minmax(0, 1fr); gap: clamp(12px, 2.4vw, 28px); }
+  .set-side, .set-body { padding-top: 2px; }
+  .set-side h2 { font-size: 20px; margin-bottom: 4px; }
+  .set-tabs button { padding: 4px 10px; }
+  .set-foot { padding-top: 6px; }
+  .set-foot button.primary, .set-foot button.ghost { padding: 7px; }
 }
 
 /* the map tool's glow when it first appears */
