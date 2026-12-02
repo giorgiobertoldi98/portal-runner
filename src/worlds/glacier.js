@@ -815,7 +815,7 @@ const STRINGS = {
     tagline: 'Vento, ghiaccio, silenzio bianco.',
     hunter: 'Lo Yeti',
     leftBehind: 'Le Vette sono alle tue spalle',
-    note: 'Ho visto un cerchio di ghiaccio. Trovalo, amico mio',
+    note: 'Ho visto un cerchio di ghiaccio. Trovalo, che ne dici?',
     sketch: 'Schizzo di un anello di alte punte di ghiaccio blu su un rilievo innevato, con montagne sullo sfondo',
     firstStorm: 'Tempesta di neve! Non fermarti ad aspettarlo...',
     refuge: 'Hai trovato il mio rifugio',
