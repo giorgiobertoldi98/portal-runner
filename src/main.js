@@ -260,6 +260,7 @@ class Game {
 
   showMenu() {
     this.state = 'menu';
+    this.hud.clearToasts();
     this.hud.setAccent(MENU_ACCENT);
     this.hud.showScreen('menu');
     document.body.classList.add('at-menu');
@@ -331,6 +332,7 @@ class Game {
 
   // fresh gems + empty portal for this level
   setupLevel(w) {
+    this.hud.clearToasts();
     for (const g of w.gems) w.scene.remove(g.group);
     w.gems = [];
     this.carried = [];
