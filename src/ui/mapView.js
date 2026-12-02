@@ -19,8 +19,7 @@
 import * as THREE from 'three';
 import { gemMapColor } from '../entities/gem.js';
 import { heldControls } from './held.js';
-import { tr } from '../i18n/i18n.js';
-import { KEYS as KEY_NAMES } from '../i18n/keys.js';
+import { tr, keyName } from '../i18n/i18n.js';
 
 const MARK = 1.15;     // size of the marks, in CSS px per unit of their original drawing
 const GRID = 256;      // world samples per side
@@ -49,7 +48,7 @@ const HOW = {
 // the A / D keys (PC), drawn as little keycaps with turn arrows
 const TURN_ARROW = (d) => `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${d > 0 ? 'M6 -5A7.5 7.5 0 1 0 7 3' : 'M-6 -5A7.5 7.5 0 1 1 -7 3'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
   + `<path d="${d > 0 ? 'M2.6 -7.6 6.4 -4.6 2.4 -2.2' : 'M-2.6 -7.6 -6.4 -4.6 -2.4 -2.2'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const KEYS = () => `<div class="map-keys"><span class="key">${TURN_ARROW(-1)}${KEY_NAMES.a}</span><span class="key">${KEY_NAMES.d}${TURN_ARROW(1)}</span></div>`;
+const KEYS = () => `<div class="map-keys"><span class="key">${TURN_ARROW(-1)}${keyName('a')}</span><span class="key">${keyName('d')}${TURN_ARROW(1)}</span></div>`;
 
 // The heading dial: a compass (north up, like the chart) whose needle is your heading: an inked line ending in a
 // wooden bead on the rim (the rods' wood) to show it can be dragged round. The orange arrow stays on the chart only. The needle points right at 0 and is
@@ -205,12 +204,14 @@ export class MapView {
     else { this.releaseDial(); this.target = null; this.chartPtrs?.clear(); this.el.querySelector('.map-chart').classList.remove('dragging'); }
   }
 
-  // fit the square chart into the scroll: as tall as the sheet allows, keeping room beside it for the legend and the dial
+  // fit the square chart into the scroll: as tall as the sheet allows, keeping room beside it for what the side pages
+  // hold (the title's longest word, the legend, the gesture lines, the dial), measured, so a longer translation or a
+  // squarer screen shrinks the chart rather than breaking a word
   layout() {
     const w = this.sheet.clientWidth, h = this.sheet.clientHeight;
     if (!w || !h) return;
     const pad = Math.round(Math.min(26, Math.max(10, h * 0.035)));
-    const side = w < 900 ? 118 : 150;
+    const side = Math.max(w < 900 ? 118 : 150, this.sideNeed());
     const cs = Math.max(120, Math.floor(Math.min(h - 2 * pad, w - 2 * side)));
     const dpr = Math.min(devicePixelRatio || 1, 2);
     this.sheet.style.setProperty('--chart', cs + 'px');
@@ -219,6 +220,25 @@ export class MapView {
       this.canvas.width = this.canvas.height = Math.round(cs * dpr);
       this.rendered = null;
     }
+  }
+
+  // the width the widest side page needs: its contents kept on one line (the title may wrap, but only between words)
+  sideNeed() {
+    let need = 0;
+    for (const page of this.sheet.querySelectorAll('.map-side')) {
+      const ps = getComputedStyle(page), padX = parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight);
+      for (const el of page.children) {
+        let wide = el.scrollWidth;
+        if (el.classList.contains('map-title')) {
+          const ts = getComputedStyle(el), g = (this.measure ||= document.createElement('canvas').getContext('2d'));
+          g.font = `${ts.fontWeight} ${ts.fontSize} ${ts.fontFamily}`;
+          const spacing = parseFloat(ts.letterSpacing) || 0;
+          wide = Math.max(...el.textContent.split(/\s+/).map((word) => g.measureText(word).width + spacing * word.length));
+        }
+        need = Math.max(need, Math.ceil(wide + padX + 2));
+      }
+    }
+    return need;
   }
 
   // the world sampled once: ground height, and lake / cliff weights (blended, so their edges stay smooth when zoomed)
@@ -312,8 +332,10 @@ export class MapView {
       g.fillStyle = 'rgba(52, 38, 28, 0.9)';
       g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 4.5, y + 3); g.lineTo(x - 4.5, y + 3); g.closePath(); g.fill();
       g.font = `700 ${fs}px Cinzel, Georgia, serif`;
-      g.lineWidth = 4; g.strokeStyle = 'rgba(230, 238, 244, 0.9)'; g.strokeText(l.label, x, y + 6);
-      g.fillStyle = 'rgba(52, 38, 28, 0.9)'; g.fillText(l.label, x, y + 6);
+      // a label near the edge slides inward rather than being cut off (longer languages)
+      const half = g.measureText(l.label).width / 2 + 4, lx = Math.min(cs - half, Math.max(half, x));
+      g.lineWidth = 4; g.strokeStyle = 'rgba(230, 238, 244, 0.9)'; g.strokeText(l.label, lx, y + 6);
+      g.fillStyle = 'rgba(52, 38, 28, 0.9)'; g.fillText(l.label, lx, y + 6);
     }
     // a soft edge, as on old paper
     const vg = g.createRadialGradient(cs / 2, cs / 2, cs * 0.3, cs / 2, cs / 2, cs * 0.72);

@@ -2,6 +2,8 @@
 import { tr } from '../i18n/i18n.js';
 const $ = (id) => document.getElementById(id);
 
+// a toast's fade-out (#toast's transition in style.css), then the pause before the next one
+const TOAST_FADE = 450, TOAST_GAP = 1000;
 const HEART = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.6 2.3 4.5 6.2 4.5c2.2 0 3.6 1.2 4.4 2.4h2.8c.8-1.2 2.2-2.4 4.4-2.4 3.9 0 5.8 4.1 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>';
 
 const ICONS = {
@@ -20,7 +22,8 @@ export class HUD {
     };
     this.itemBtns = { note: this.el.noteBtn, map: this.el.mapBtn };   // item id -> its button
     this.bannerTimer = null;
-    this.toastTimer = null;
+    this.toastTimer = null;   // set while a toast shows, fades or waits out the gap after it
+    this.toasts = [];         // waiting their turn
   }
 
   // overRun: the pause and controls cards sit over the dimmed run with the HUD behind them; from the menu the controls
@@ -129,11 +132,27 @@ export class HUD {
     this.bannerTimer = setTimeout(() => this.el.banner.classList.remove('show'), 3600);
   }
 
+  // Toasts never replace each other: one waiting while another shows is queued, and appears one second after the
+  // previous has faded out, in the order they came.
   toast(msg, ms = 2600) {
-    this.el.toast.textContent = msg;
+    this.toasts.push({ msg, ms });
+    if (!this.toastTimer) this.nextToast();
+  }
+  nextToast() {
+    const t = this.toasts.shift();
+    if (!t) { this.toastTimer = null; return; }
+    this.el.toast.textContent = t.msg;
     this.el.toast.classList.add('show');
+    this.toastTimer = setTimeout(() => {
+      this.el.toast.classList.remove('show');
+      this.toastTimer = setTimeout(() => this.nextToast(), TOAST_FADE + TOAST_GAP);
+    }, t.ms);
+  }
+  // a new world or the menu: nothing left over from before
+  clearToasts() {
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.el.toast.classList.remove('show'), ms);
+    this.toastTimer = null; this.toasts = [];
+    this.el.toast.classList.remove('show');
   }
 
   setDanger(k) { this.el.vignette.style.opacity = String(Math.min(1, k * 1.1)); }

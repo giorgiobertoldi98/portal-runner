@@ -791,10 +791,10 @@ const STRINGS = {
     tagline: 'Wind, ice, white silence.',
     hunter: 'The Yeti',
     leftBehind: 'The Peaks are behind you',   // the title of the path not yet drawn, after its portal
-    note: 'Saw ice spikes in a circle somewhere...',
+    note: 'Find the circle of ice',
     sketch: 'Sketch of a ring of tall blue ice spikes standing on a snowy rise, with mountains behind',
-    firstStorm: "Snow storm! Look who's coming...",
-    refuge: 'You have found my refuge, I see',   // leaving the map's room, the first time with the map
+    firstStorm: "Snow storm! Don't wait for it...",
+    refuge: 'You have found my refuge',   // leaving the map's room, the first time with the map
     places: { camp: 'Camp', tower: 'Watchtower', mammoth: 'Mammoth', arches: 'Ice arches', lake: 'Frozen lake', falls: 'Frozen falls' },
     settings: {
       detectIn: { label: 'Yeti approach distance', hint: 'It approaches when you come this close, and gives up once you are farther than this.' },
@@ -807,6 +807,30 @@ const STRINGS = {
       stormMin: { label: 'Storm radius · min' },
       stormMax: { label: 'Storm radius · max', hint: 'Each storm picks a random radius in this range.' },
       caveMinDist: { label: 'Ice hole distance', hint: 'The hole with the explorers\' map never opens closer than this to the portal or to where you start.' },
+    },
+  },
+  it: {
+    name: 'Le Vette Ghiacciate',
+    tab: 'Ghiacciaio',
+    tagline: 'Vento, ghiaccio, silenzio bianco.',
+    hunter: 'Lo Yeti',
+    leftBehind: 'Le Vette sono alle tue spalle',
+    note: 'Trova il cerchio di ghiaccio',
+    sketch: 'Schizzo di un anello di alte punte di ghiaccio blu su un rilievo innevato, con montagne sullo sfondo',
+    firstStorm: 'Tempesta di neve! Non fermarti ad aspettarlo...',
+    refuge: 'Hai trovato il mio rifugio',
+    places: { camp: 'Accampamento', tower: 'Torre di guardia', mammoth: 'Mammut', arches: 'Archi di ghiaccio', lake: 'Lago ghiacciato', falls: 'Cascate ghiacciate' },
+    settings: {
+      detectIn: { label: 'Distanza di avvicinamento dello Yeti', hint: 'Si avvicina quando arrivi a questa distanza, e rinuncia quando ti allontani oltre.' },
+      yetiSpeed: { label: 'Velocità di avvicinamento dello Yeti', hint: 'Quota della tua velocità di corsa V. Con 1 / 2 / 3 gemme corri al {carry}%.' },
+      stormSprint: { label: 'Scatto dello Yeti nella tempesta', hint: 'La sua velocità in una tempesta finché è oltre la distanza di avvicinamento, come quota di V.' },
+      stormClose: { label: 'Inseguimento ravvicinato nella tempesta', hint: 'La sua velocità in una tempesta quando è entro la distanza di avvicinamento, come quota di V. Corri al 100% senza gemme, al {carry}% con 1 / 2 / 3. Sopra il 100% non puoi seminarlo.' },
+      forget: { label: 'Memoria corta dello Yeti', hint: 'Dopo aver rinunciato, per questo tempo non si avvicina più (le tempeste però lo portano da te).' },
+      devices: { label: 'Dispositivi delle tempeste', hint: 'Dispositivi nascosti, sparsi in modo uniforme sulla mappa.' },
+      reach: { label: 'Raggio di innesco dei dispositivi', hint: 'Arriva a questa distanza da un dispositivo e scoppia una tempesta.' },
+      stormMin: { label: 'Raggio della tempesta · min' },
+      stormMax: { label: 'Raggio della tempesta · max', hint: 'Ogni tempesta sceglie un raggio a caso in questo intervallo.' },
+      caveMinDist: { label: 'Distanza della buca', hint: 'La buca con la mappa degli esploratori non si apre mai più vicino di così al portale o al punto di partenza.' },
     },
   },
 };
