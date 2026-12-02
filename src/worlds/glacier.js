@@ -791,7 +791,7 @@ const STRINGS = {
     tagline: 'Wind, ice, white silence.',
     hunter: 'The Yeti',
     leftBehind: 'The Peaks are behind you',   // the title of the path not yet drawn, after its portal
-    note: 'Find the circle of ice',
+    note: 'Find the circle of ice, my friend',
     sketch: 'Sketch of a ring of tall blue ice spikes standing on a snowy rise, with mountains behind',
     firstStorm: "Snow storm! Don't wait for it...",
     refuge: 'You have found my refuge',   // leaving the map's room, the first time with the map
@@ -815,7 +815,7 @@ const STRINGS = {
     tagline: 'Vento, ghiaccio, silenzio bianco.',
     hunter: 'Lo Yeti',
     leftBehind: 'Le Vette sono alle tue spalle',
-    note: 'Trova il cerchio di ghiaccio',
+    note: 'Trova il cerchio di ghiaccio, amico mio',
     sketch: 'Schizzo di un anello di alte punte di ghiaccio blu su un rilievo innevato, con montagne sullo sfondo',
     firstStorm: 'Tempesta di neve! Non fermarti ad aspettarlo...',
     refuge: 'Hai trovato il mio rifugio',
