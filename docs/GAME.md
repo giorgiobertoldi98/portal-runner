@@ -173,7 +173,7 @@ Why these values:
 - You start each level (and respawn after being caught) facing the middle of the world, just inside the edge of the safe zone (1.5 m in from the ring), never on the portal platform. If that spot isn't walkable, the start swings around the portal at the same distance, then a little closer.
 - The zone is marked by a faint ring on the ground in the portal's glow colour. It follows the terrain, breathes gently and fades out when the portal opens.
 - The hunter vanishes once the portal is activated (last needed gem inserted).
-- Danger cues (red screen-edge vignette and heartbeat) tell you the hunter is close. Each hunter defines what "close" means; by default it is within 55 m, getting stronger as it nears.
+- Danger cues (red screen-edge vignette and heartbeat) tell you the hunter is close. Each hunter defines what "close" means; by default it is within 55 m, getting stronger as it nears. On a phone the heartbeat is also felt: each beat vibrates as two short pulses with the two thumps, longer as the hunter nears, even with the sound off (where the phone allows vibration).
 
 ### Glacier — the Yeti
 - **Search** (default): wanders between random waypoints. It doesn't know where you are.

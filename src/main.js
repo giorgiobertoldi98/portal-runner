@@ -55,6 +55,11 @@ class Game {
     this.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 3000);
     this.input = new Input(canvas, document.getElementById('joystick'), document.getElementById('joy-knob'));
     this.audio = new AudioEngine();
+    // On phones the heartbeat is also felt, so a player with the sound off still knows the hunter is close.
+    // Two pulses timed to the two thumps, longer as it nears (a phone can't vary the strength).
+    if (isTouch && navigator.vibrate) {
+      this.audio.onHeartbeat = (danger) => { const a = Math.round(30 + danger * 30); navigator.vibrate([a, 200 - a, Math.round(a * 0.7)]); };
+    }
     this.hud = new HUD();
     this.hud.setTouch(isTouch);
     this.mapView = new MapView({ touch: isTouch });

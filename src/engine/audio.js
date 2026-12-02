@@ -10,6 +10,7 @@ export class AudioEngine {
     this.ambient = null;
     this.sparkleTimer = 2;
     this.hbTimer = 0;
+    this.onHeartbeat = null;   // (danger) => {}: called on every heartbeat, muted or not (the game vibrates with it)
     this.level = 1;     // overall level of everything but the master mute: 1 at the menu, AUDIO.runLevel in a run
   }
 
@@ -224,6 +225,7 @@ export class AudioEngine {
         const v = 0.15 + danger * 0.5;
         this.tone({ freq: 62, type: 'sine', dur: 0.22, gain: v, glideTo: 40 });
         this.tone({ freq: 58, type: 'sine', dur: 0.2, gain: v * 0.7, glideTo: 38, when: 0.2 });
+        this.onHeartbeat?.(danger);
         this.hbTimer = 1.1 - danger * 0.7;
       }
     } else this.hbTimer = 0;
