@@ -83,7 +83,7 @@ export default {
     pause: 'Pausa',
     help: 'Comandi',
     action: 'Azione',
-    note: 'Biglietto',
+    note: 'Nota',
     map: 'Mappa',
     dropGem: 'Lascia gemma',
     dropGemAria: 'Lascia una gemma',
@@ -96,7 +96,7 @@ export default {
     nothingInRange: 'Niente a portata — segui la scia',
   },
 
-  actions: { takeNote: 'Prendi il biglietto', takeMap: 'Prendi la mappa' },
+  actions: { takeNote: 'Prendi la nota', takeMap: 'Prendi la mappa' },
 
   toast: {
     call: 'Resta immobile… e ascolta. Rispondono.',
