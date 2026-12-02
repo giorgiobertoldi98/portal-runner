@@ -5,12 +5,13 @@
 // somewhere new every run, shows the gems instead (see mechanics/iceCave.js).
 import * as THREE from 'three';
 import { mulberry32, createNoise2D, fbm, ridged } from '../engine/noise.js';
-import { createTerrain, gridHeight, withFlats, edgeFactor, slopeAt } from '../engine/terrain.js';
+import { createTerrain, gridHeight, gridColor, withFlats, edgeFactor, slopeAt } from '../engine/terrain.js';
 import { createSky, createLighting, createHorizonRing, createParticles, skyFollower } from '../engine/environment.js';
 import { archPath, archTube } from '../engine/shapes.js';
 import { smoothstep, mergeParts, m4, instanced, flatMat, scatterPoints, fogColor } from '../engine/utils.js';
 import { YetiBrain } from '../hunters/yeti.js';
 import { GLACIER, carryText } from '../config.js';
+import { tr } from '../i18n/i18n.js';
 import { createSnowStorms } from '../mechanics/snowStorms.js';
 import { createIceCave, pickCaveSites, terrainHole, SITE_CLEAR } from '../mechanics/iceCave.js';
 import { holeSketch } from '../mechanics/iceCaveSketch.js';
@@ -22,6 +23,9 @@ const TERRAIN_SIZE = 1100; // metres across the ground mesh (also used by gridHe
 const R = 270;
 const PORTAL_SPOTS = [{ x: 175, z: -165 }, { x: -195, z: -95 }, { x: -45, z: 215 }];
 const LAKE = { x: 40, z: 55, r: 46 };
+// The ground is levelled to the ice out past the ice disc by more than one terrain cell, so the flat disc always
+// lies on the ground the player walks on; beyond that a wide blend climbs or drops back to the hills.
+const LAKE_ICE = LAKE.r * 1.1, LAKE_FLAT = LAKE.r * 1.27, LAKE_SHORE = LAKE.r * 1.9;
 const HORIZON = 0xb9cbe4;
 
 const theme = {
@@ -171,7 +175,7 @@ function build({ quality }) {
   const base = (x, z) => {
     let h = raw(x, z);
     const dl = Math.hypot(x - LAKE.x, z - LAKE.z);
-    const lk = 1 - smoothstep(LAKE.r * 0.8, LAKE.r * 1.4, dl);
+    const lk = 1 - smoothstep(LAKE_FLAT, LAKE_SHORE, dl);
     h = h * (1 - lk) + iceLevel * lk;
     h += edgeFactor(x, z, R, 170) * 170 * (0.65 + 0.5 * ridged(n3, x * 0.01, z * 0.01, 3));
     return h;
@@ -180,7 +184,7 @@ function build({ quality }) {
   const caveSites = pickCaveSites({
     base, radius: R,
     avoid: [
-      ...PORTAL_SPOTS.map((p) => ({ ...p, d: 45 })), { x: LAKE.x, z: LAKE.z, d: LAKE.r * 1.4 + 26 },
+      ...PORTAL_SPOTS.map((p) => ({ ...p, d: 45 })), { x: LAKE.x, z: LAKE.z, d: LAKE_SHORE + 12 },
       ...[CAMP, TOWER, MAMMOTH].map((p) => ({ ...p, d: 50 })), { ...CREVASSE, d: 62 },
       { x: FALLS.dx * 248, z: FALLS.dz * 248, d: 50 },
       ...[{ x: -90, z: -30 }, { x: 120, z: 120 }, { x: 30, z: -200 }].map((p) => ({ ...p, d: 30 })),
@@ -195,7 +199,7 @@ function build({ quality }) {
     { x: FALLS.dx * 248, z: FALLS.dz * 248, inner: 14, outer: 26 },
   ]);
   const heightAt = gridHeight(smoothHeight, TERRAIN_SIZE, quality.terrainSegments); // the ground exactly as drawn
-  const inLake = (x, z) => Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r * 0.95;
+  const inLake = (x, z) => Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE_ICE; // the whole ice disc: no props or gems on it
   const hy = (x, z) => heightAt(x, z);
 
   const scene = new THREE.Scene();
@@ -233,7 +237,7 @@ function build({ quality }) {
   const solid = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return add(m); };
 
   // ── frozen lake with cracks + fishing hut ──
-  const lake = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r * 1.1, 64), new THREE.MeshStandardMaterial({ map: lakeTexture(), emissive: 0x0d3a5a, emissiveIntensity: 0.15, roughness: 0.22, metalness: 0.05 }));
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(LAKE_ICE, 64), new THREE.MeshStandardMaterial({ map: lakeTexture(), emissive: 0x0d3a5a, emissiveIntensity: 0.15, roughness: 0.22, metalness: 0.05 }));
   lake.rotation.x = -Math.PI / 2; lake.position.set(LAKE.x, iceLevel + 0.04, LAKE.z); lake.receiveShadow = true;
   add(lake);
   {
@@ -587,12 +591,15 @@ function build({ quality }) {
     for (let i = 0; i < k; i++) {
       const x = c.x + (rng() - 0.5) * 6, z = c.z + (rng() - 0.5) * 6, s = 0.6 + rng() * 1.2;
       spires.push({ x, y: hy(x, z) + s * 2, z, rx: (rng() - 0.5) * 0.5, rz: (rng() - 0.5) * 0.5, ry: rng() * 3, s });
+      L.add({ x, z, r: 0.6 * s });    // spires taper: only ~0.5 s wide at the snow, widest 2 s up, so a mid-size circle
     }
-    L.add({ x: c.x, z: c.z, r: 3.5 });
+    L.reserve(c.x, c.z, 3.5);         // other props still keep out of the cluster
   }
   for (const c of [{ x: -90, z: -30 }, { x: 120, z: 120 }, { x: 30, z: -200 }]) {
     spires.push({ x: c.x, y: hy(c.x, c.z) + 14, z: c.z, ry: rng() * 3, s: 4.2, sy: 4.2 });
-    L.add({ x: c.x, z: c.z, r: 4.6 });
+    // the octahedron is widest (4.2 m) ~14 m up and only ~1.2 m wide at head height, so the collider follows
+    // the base rather than the bulge: a wider circle would stop you metres short of the ice, against air
+    L.add({ x: c.x, z: c.z, r: 1.7 });
   }
   add(instanced(spireGeo, iceMat, spires));
 
@@ -658,7 +665,7 @@ function build({ quality }) {
   const driftFx = createParticles({ count: Math.floor(500 * density), area: [70, 2.5, 70], color: 0xffffff, size: 0.14, opacity: 0.6, velocity: [7, 0.2, 2.5], sway: 1.5 });
   add(snowFx.points); add(driftFx.points);
   driftFx.points.position.y = 0;
-  const cave = createIceCave({ scene, groundAt: heightAt, sites: caveSites, holeUniform, colliders, density });
+  const cave = createIceCave({ scene, groundAt: heightAt, groundColor: gridColor(terrain, TERRAIN_SIZE, quality.terrainSegments), sites: caveSites, holeUniform, colliders, density });
   // the ground everything stands on: the ice hole where it is open, the terrain everywhere else
   const worldHeight = (x, z) => cave.heightAt(x, z) ?? heightAt(x, z);
   const note = createNotePickup({ scene, heightAt: worldHeight });
@@ -690,20 +697,20 @@ function build({ quality }) {
     // read by main.js
     canCall: () => false,          // the gems here never answer the call: the explorers' map shows them instead
     hasMap: () => cave.hasMap,
-    action: () => (note.canTake ? { id: 'take-note', label: 'Take the note', icon: 'note' }
-      : cave.canTake ? { id: 'take-map', label: 'Take the map', icon: 'map' } : null),
+    action: () => (note.canTake ? { id: 'take-note', label: tr('actions.takeNote'), icon: 'note' }
+      : cave.canTake ? { id: 'take-map', label: tr('actions.takeMap'), icon: 'map' } : null),
     // taking the map also reshuffles the storm devices (cues placed after the map's own chime)
     doAction: (ctx) => {
       if (note.canTake) return note.take(ctx);
       const took = cave.take(ctx);
-      if (took) storms.shift({ ...ctx, avoid: cave.avoid() }, { soundAt: 1.4, toastAt: 1.6 });
+      if (took) storms.shift({ ...ctx, avoid: cave.avoid() }, { soundAt: 1.4 });
       return took;
     },
     mapMarks: () => ({ hole: cave.marker() }),
     // the note found near the start, one of your items for the whole world once taken
     briefing: () => (note.held ? {
       image: sketch || (sketch = holeSketch()),
-      text: 'Thought I saw ice spikes in a circle somewhere...',
+      text: tr('glacier.note'),
     } : null),
   };
   const trees = [...pines, ...spruces].filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, z: p.z }));
@@ -715,16 +722,17 @@ function build({ quality }) {
     // the ice hole: its walls stop you, the camera stays inside it, the Yeti can't come in and loses you while you're in
     constrainMove: cave.constrainMove,
     constrainCamera: cave.constrainCamera,
+    fixedShot: cave.fixedShot,
     hunterKeepOut: cave.keepOut,
     isSheltered: cave.sheltered,
     mapInfo: {
-      title: 'The Frozen Peaks',
+      title: tr('glacier.name'),
       kind: (x, z) => (inLake(x, z) ? 'lake' : Math.hypot(x, z) > R - 10 || slopeAt(heightAt, x, z, 5) > 0.75 ? 'rock' : 'ground'),
       trees,
       landmarks: [
-        { ...CAMP, label: 'Camp' }, { ...TOWER, label: 'Watchtower' }, { ...MAMMOTH, label: 'Mammoth' },
-        { ...CREVASSE, label: 'Ice arches' }, { x: LAKE.x - 10, z: LAKE.z - 30, label: 'Frozen lake' },
-        { x: FALLS.dx * 236, z: FALLS.dz * 236, label: 'Frozen falls' },
+        { ...CAMP, label: tr('glacier.places.camp') }, { ...TOWER, label: tr('glacier.places.tower') }, { ...MAMMOTH, label: tr('glacier.places.mammoth') },
+        { ...CREVASSE, label: tr('glacier.places.arches') }, { x: LAKE.x - 10, z: LAKE.z - 30, label: tr('glacier.places.lake') },
+        { x: FALLS.dx * 236, z: FALLS.dz * 236, label: tr('glacier.places.falls') },
       ],
     },
     createMonsterBody: createYeti,
@@ -734,8 +742,8 @@ function build({ quality }) {
     audio: {
       ambient: {
         layers: [
-          { type: 'noise', filter: 'bandpass', freq: 700, q: 0.8, gain: 0.28, lfoRate: 0.07, lfoDepth: 450 },
-          { type: 'noise', filter: 'highpass', freq: 3500, q: 0.5, gain: 0.035, lfoRate: 0.11, lfoDepth: 1500 },
+          { type: 'noise', filter: 'bandpass', freq: 700, q: 0.8, gain: 0.2, lfoRate: 0.07, lfoDepth: 450 },
+          { type: 'noise', filter: 'highpass', freq: 3500, q: 0.5, gain: 0.025, lfoRate: 0.11, lfoDepth: 1500 },
         ],
       },
       music: MUSIC,
@@ -775,11 +783,61 @@ const MUSIC = {
 };
 
 
+// This world's text, per language (see i18n/CLAUDE.md). Reached as tr('glacier.<key>'), also by its mechanics.
+const STRINGS = {
+  en: {
+    name: 'The Frozen Peaks',
+    tab: 'Glacier',
+    tagline: 'Wind, ice, white silence.',
+    hunter: 'The Yeti',
+    leftBehind: 'The Peaks are behind you',   // the title of the path not yet drawn, after its portal
+    note: 'Saw a circle of ice. Find it, will you?',
+    sketch: 'Sketch of a ring of tall blue ice spikes standing on a snowy rise, with mountains behind',
+    firstStorm: "Snow storm! Don't wait for it...",
+    refuge: 'You have found my refuge',   // leaving the map's room, the first time with the map
+    places: { camp: 'Camp', tower: 'Watchtower', mammoth: 'Mammoth', arches: 'Ice arches', lake: 'Frozen lake', falls: 'Frozen falls' },
+    settings: {
+      detectIn: { label: 'Yeti approach distance', hint: 'It approaches when you come this close, and gives up once you are farther than this.' },
+      yetiSpeed: { label: 'Yeti approach speed', hint: 'Share of your running speed V. With 1 / 2 / 3 gems you run at {carry}%.' },
+      stormSprint: { label: 'Yeti storm sprint', hint: 'Its speed in a storm while farther than its approach distance, as a share of V.' },
+      stormClose: { label: 'Yeti storm close chase', hint: 'Its speed in a storm once within its approach distance, as a share of V. You run at 100% with no gems, {carry}% with 1 / 2 / 3. Above 100% you can\'t outrun it.' },
+      forget: { label: 'Yeti forget time', hint: 'After giving up, it won\'t approach you again for this long (storms still bring it).' },
+      devices: { label: 'Storm devices', hint: 'Hidden devices, spread evenly over the map.' },
+      reach: { label: 'Device trigger radius', hint: 'Come this close to a device and a storm breaks out.' },
+      stormMin: { label: 'Storm radius · min' },
+      stormMax: { label: 'Storm radius · max', hint: 'Each storm picks a random radius in this range.' },
+      caveMinDist: { label: 'Ice hole distance', hint: 'The hole with the explorers\' map never opens closer than this to the portal or to where you start.' },
+    },
+  },
+  it: {
+    name: 'Le Vette Ghiacciate',
+    tab: 'Ghiacciaio',
+    tagline: 'Vento, ghiaccio, silenzio bianco.',
+    hunter: 'Lo Yeti',
+    leftBehind: 'Le Vette sono alle tue spalle',
+    note: 'Ho visto un cerchio di ghiaccio. Trovalo, che ne dici?',
+    sketch: 'Schizzo di un anello di alte punte di ghiaccio blu su un rilievo innevato, con montagne sullo sfondo',
+    firstStorm: 'Tempesta di neve! Non fermarti ad aspettarlo...',
+    refuge: 'Hai trovato il mio rifugio',
+    places: { camp: 'Accampamento', tower: 'Torre di guardia', mammoth: 'Mammut', arches: 'Archi di ghiaccio', lake: 'Lago ghiacciato', falls: 'Cascate ghiacciate' },
+    settings: {
+      detectIn: { label: 'Distanza di avvicinamento dello Yeti', hint: 'Si avvicina quando arrivi a questa distanza, e rinuncia quando ti allontani oltre.' },
+      yetiSpeed: { label: 'Velocità di avvicinamento dello Yeti', hint: 'Quota della tua velocità di corsa V. Con 1 / 2 / 3 gemme corri al {carry}%.' },
+      stormSprint: { label: 'Scatto dello Yeti nella tempesta', hint: 'La sua velocità in una tempesta finché è oltre la distanza di avvicinamento, come quota di V.' },
+      stormClose: { label: 'Inseguimento ravvicinato nella tempesta', hint: 'La sua velocità in una tempesta quando è entro la distanza di avvicinamento, come quota di V. Corri al 100% senza gemme, al {carry}% con 1 / 2 / 3. Sopra il 100% non puoi seminarlo.' },
+      forget: { label: 'Memoria corta dello Yeti', hint: 'Dopo aver rinunciato, per questo tempo non si avvicina più (le tempeste però lo portano da te).' },
+      devices: { label: 'Dispositivi delle tempeste', hint: 'Dispositivi nascosti, sparsi in modo uniforme sulla mappa.' },
+      reach: { label: 'Raggio di innesco dei dispositivi', hint: 'Arriva a questa distanza da un dispositivo e scoppia una tempesta.' },
+      stormMin: { label: 'Raggio della tempesta · min' },
+      stormMax: { label: 'Raggio della tempesta · max', hint: 'Ogni tempesta sceglie un raggio a caso in questo intervallo.' },
+      caveMinDist: { label: 'Distanza della buca', hint: 'La buca con la mappa degli esploratori non si apre mai più vicino di così al portale o al punto di partenza.' },
+    },
+  },
+};
+
 export default {
   id: 'glacier',
-  name: 'The Frozen Peaks',
-  tagline: 'Wind, ice, white silence.',
-  monsterName: 'the Yeti',
+  strings: STRINGS,
   theme,
   // the gems here: a cluster of ice prisms, dark grey while hidden, clear blue once revealed (entities/gemDesigns.js)
   gem: { style: 'cluster', dark: 0x5d6168, col: 0x3d86e0, glow: 0x5aa8ff },
@@ -788,52 +846,43 @@ export default {
   // per-level settings shown in the menu (Settings → Levels)
   settings: [
     {
-      id: 'detectIn', label: 'Yeti approach distance', unit: 'm', min: 20, max: 250, step: 5,
-      hint: 'It approaches when you come this close, and gives up once you are farther than this.',
+      id: 'detectIn', text: 'glacier.settings.detectIn', unit: 'm', min: 20, max: 250, step: 5,
       get: () => GLACIER.detectIn, set: (v) => { GLACIER.detectIn = v; },
     },
     {
-      id: 'yetiSpeed', label: 'Yeti approach speed', unit: '%', min: 40, max: 100, step: 1,
-      hint: () => `Share of your running speed V. With 1 / 2 / 3 gems you run at ${carryText()}.`,
+      id: 'yetiSpeed', text: 'glacier.settings.yetiSpeed', unit: 'pct', min: 40, max: 100, step: 1, vars: () => ({ carry: carryText() }),
       get: () => Math.round(GLACIER.speed.approach * 100), set: (v) => { GLACIER.speed.approach = v / 100; },
     },
     {
-      id: 'stormSprint', label: 'Yeti storm sprint', unit: '%', min: 100, max: 400, step: 10,
-      hint: 'Its speed in a storm while farther than its approach distance, as a share of V.',
+      id: 'stormSprint', text: 'glacier.settings.stormSprint', unit: 'pct', min: 100, max: 400, step: 10,
       get: () => Math.round(GLACIER.speed.stormFar * 100), set: (v) => { GLACIER.speed.stormFar = v / 100; },
     },
     {
-      id: 'stormClose', label: 'Yeti storm close chase', unit: '%', min: 40, max: 200, step: 5,
-      hint: () => `Its speed in a storm once within its approach distance, as a share of V. You run at 100% with no gems, ${carryText()} with 1 / 2 / 3. Above 100% you can't outrun it.`,
+      id: 'stormClose', text: 'glacier.settings.stormClose', unit: 'pct', min: 40, max: 200, step: 5, vars: () => ({ carry: carryText() }),
       get: () => Math.round(GLACIER.speed.stormNear * 100), set: (v) => { GLACIER.speed.stormNear = v / 100; },
     },
     {
-      id: 'forget', label: 'Yeti forget time', unit: 's', min: 0, max: 30, step: 1,
-      hint: 'After giving up, it won\'t approach you again for this long (storms still bring it).',
+      id: 'forget', text: 'glacier.settings.forget', unit: 's', min: 0, max: 30, step: 1,
       get: () => GLACIER.forget, set: (v) => { GLACIER.forget = v; },
     },
     {
-      id: 'devices', label: 'Storm devices', min: 0, max: 60, step: 1,
-      hint: 'Hidden devices, spread evenly over the map.',
+      id: 'devices', text: 'glacier.settings.devices', min: 0, max: 60, step: 1,
       get: () => GLACIER.devices, set: (v) => { GLACIER.devices = v; },
     },
     {
-      id: 'reach', label: 'Device trigger radius', unit: 'm', min: 4, max: 60, step: 1,
-      hint: 'Come this close to a device and a storm breaks out.',
+      id: 'reach', text: 'glacier.settings.reach', unit: 'm', min: 4, max: 60, step: 1,
       get: () => GLACIER.reach, set: (v) => { GLACIER.reach = v; },
     },
     {
-      id: 'stormMin', label: 'Storm radius · min', unit: 'm', min: 10, max: 150, step: 5,
+      id: 'stormMin', text: 'glacier.settings.stormMin', unit: 'm', min: 10, max: 150, step: 5,
       get: () => GLACIER.stormMin, set: (v) => { GLACIER.stormMin = v; if (GLACIER.stormMax < v) GLACIER.stormMax = v; },
     },
     {
-      id: 'stormMax', label: 'Storm radius · max', unit: 'm', min: 10, max: 150, step: 5,
-      hint: 'Each storm picks a random radius in this range.',
+      id: 'stormMax', text: 'glacier.settings.stormMax', unit: 'm', min: 10, max: 150, step: 5,
       get: () => GLACIER.stormMax, set: (v) => { GLACIER.stormMax = v; if (GLACIER.stormMin > v) GLACIER.stormMin = v; },
     },
     {
-      id: 'caveMinDist', label: 'Ice hole distance', unit: 'm', min: 30, max: 220, step: 10,
-      hint: 'The hole with the explorers\' map never opens closer than this to the portal or to where you start.',
+      id: 'caveMinDist', text: 'glacier.settings.caveMinDist', unit: 'm', min: 30, max: 220, step: 10,
       get: () => GLACIER.caveMinDist, set: (v) => { GLACIER.caveMinDist = v; },
     },
   ],

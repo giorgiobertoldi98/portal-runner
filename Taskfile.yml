@@ -52,3 +52,10 @@ tasks:
       - cmd: lsof -ti tcp:{{.PORT}} | xargs -r kill
         platforms: [linux, darwin]
         ignore_error: true
+
+  screens:
+    desc: Check every screen at the agreed sizes and save screenshots (task screens -- --sizes all --lang it)
+    cmds:
+      # the browser for the check, downloaded once (skipped when already there)
+      - uv run -q --with playwright playwright install chromium
+      - uv run -q --with playwright tools/check_screens.py {{.CLI_ARGS}}

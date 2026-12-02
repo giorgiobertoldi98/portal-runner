@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { tr, has, applyDom } from './i18n/i18n.js';
 import { GAME, PORTAL, GEMS, PLAYER, CALL, AUDIO, carryFactor } from './config.js';
-import { WORLDS } from './worlds/registry.js';
+import { WORLDS, worldText } from './worlds/registry.js';
 import { Input } from './engine/input.js';
 import { AudioEngine } from './engine/audio.js';
 import { CameraRig } from './engine/cameraRig.js';
+import { FixedShot } from './engine/fixedShot.js';
 import { mulberry32 } from './engine/noise.js';
-import { findSpot, dist2D, clamp, dampAngle, insideColliders } from './engine/utils.js';
+import { findSpot, dist2D, clamp, dampAngle, insideColliders, colliderGrid } from './engine/utils.js';
 import { Player } from './entities/player.js';
 import { createPortal } from './entities/portal.js';
 import { createGem, gemMapColor } from './entities/gem.js';
@@ -16,19 +18,23 @@ import { gemIconURL } from './ui/gemIcon.js';
 import { MapView } from './ui/mapView.js';
 import { Briefing } from './ui/briefing.js';
 import { SettingsScreen } from './ui/settingsScreen.js';
-import { createMenuScene } from './ui/menuScene.js';
+import { menuIllustration } from './ui/menuArt.js';
+import { beyondIllustration, portalBackdrop } from './ui/beyondArt.js';
 import { MENU_AUDIO } from './ui/menuAudio.js';
-import { load as loadSettings } from './settings.js';
+import { load as loadSettings, DEBUG } from './settings.js';
 
 loadSettings(); // saved settings override the defaults in config.js
+applyDom();     // the static markup's text, in the player's language
 
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const QUALITY = isTouch
   ? { pixelRatio: Math.min(devicePixelRatio, 1.5), shadowMap: 1024, density: 0.6, terrainSegments: 150 }
   : { pixelRatio: Math.min(devicePixelRatio, 2), shadowMap: 2048, density: 1, terrainSegments: 200 };
 
-const CALL_HINT = () => (isTouch ? 'Let go of the stick to send a Resonance Call' : 'Stand still to send a Resonance Call');
-const ZOOM_KEYS = { Equal: 1.6, NumpadAdd: 1.6, Minus: 1 / 1.6, NumpadSubtract: 1 / 1.6 }; // + / − zoom a held item
+const CALL_HINT = () => tr('toast.call');
+const MAP_TURN = 2.2;   // rad/s: how fast A / D turn the explorer and the camera with the map open
+const MAP_AIM = 7;      // rad/s at most: how fast they turn to face where the map's dial points
+const MAP_SWING = 12;   // how fast the camera swings behind the explorer as the map opens (higher = quicker)
 const MENU_ACCENT = '#e6defc'; // starlight: the landing view belongs to no single world
 // The game is landscape only. Browsers don't let a page lock the orientation (outside fullscreen), so a screen taller
 // than it is wide shows the #rotate notice (CSS), a run in progress pauses and nothing is rendered behind it.
@@ -49,9 +55,14 @@ class Game {
     this.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 3000);
     this.input = new Input(canvas, document.getElementById('joystick'), document.getElementById('joy-knob'));
     this.audio = new AudioEngine();
+    // On phones the heartbeat is also felt, so a player with the sound off still knows the hunter is close.
+    // Two pulses timed to the two thumps, longer as it nears (a phone can't vary the strength).
+    if (isTouch && navigator.vibrate) {
+      this.audio.onHeartbeat = (danger) => { const a = Math.round(30 + danger * 30); navigator.vibrate([a, 200 - a, Math.round(a * 0.7)]); };
+    }
     this.hud = new HUD();
     this.hud.setTouch(isTouch);
-    this.mapView = new MapView();
+    this.mapView = new MapView({ touch: isTouch });
     this.mapView.onClose = () => { if (this.mapView.open) this.toggleMap(); };
     this.holding = false;
     this.briefing = new Briefing();
@@ -62,8 +73,10 @@ class Game {
       { id: 'map', btn: this.hud.el.mapBtn, has: () => this.hasMap(), isOpen: () => this.mapView.open, open: () => { if (!this.mapView.open) this.toggleMap(); } },
     ];
     this.items = [];     // ids, in the order found
+    this.unseen = new Set();   // items opened by themselves when found, not yet introduced in the HUD
     this.itemSel = 0;    // the selected one (PC: the wheel or 1-9 picks it, Space opens it)
     this.rig = new CameraRig(this.camera);
+    this.shot = new FixedShot();   // small rooms' fixed camera shots
     this.player = new Player();
     this.resonance = new Resonance();
     this.carried = [];
@@ -79,15 +92,13 @@ class Game {
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'playing') this.pause(); });
     this.renderer.setAnimationLoop(() => this.frame());
 
-    // every world lends its colour to the landing view (title, sky, portals)
+    // every world lends its colour to the landing view (title, illustration)
     WORLDS.forEach((def, i) => document.documentElement.style.setProperty(`--w${i}`, def.theme.css));
     document.documentElement.style.setProperty('--worlds', WORLDS.map((d) => d.theme.css).concat(WORLDS[0].theme.css).join(', '));
 
-    // build the landing view and the first world behind the loading screen, then show the menu
+    // draw the landing view and build the first world behind the loading screen, then show the menu
+    document.getElementById('menu-art').innerHTML = menuIllustration(WORLDS);
     setTimeout(() => {
-      this.menu = createMenuScene({ worlds: WORLDS, quality: QUALITY });
-      this.menu.update(0.016, 0, this.camera);
-      this.renderer.compile(this.menu.scene, this.camera);
       this.getWorld(0);
       this.showMenu();
     }, 50);
@@ -102,33 +113,30 @@ class Game {
     const start = () => { this.audio.init(); this.audio.click(); this.startGame(); };
     document.getElementById('btn-start').addEventListener('click', start);
     document.getElementById('btn-again').addEventListener('click', start);
+    document.getElementById('btn-beyond-again').addEventListener('click', start);
     document.getElementById('btn-resume').addEventListener('click', () => this.resume());
     const toMenu = () => { this.briefing.dismiss(); this.putAway(); this.world?.mechanics?.reset(); this.resonance.reset(); this.hud.setDrop(false); this.hud.setAction(null); this.hud.setCall(false); this.audio.init(); this.audio.click(); this.showMenu(); this.input.releaseLock(); this.syncHolding(); };
     document.getElementById('btn-quit').addEventListener('click', toMenu);
     document.getElementById('btn-menu').addEventListener('click', toMenu);
+    document.getElementById('btn-beyond-menu').addEventListener('click', toMenu);
     document.getElementById('btn-pause').addEventListener('click', (e) => { e.stopPropagation(); if (this.state === 'playing') this.pause(); else if (this.state === 'paused') this.resume(); });
-    // settings switches, remembered in this browser when storage is available: footstep sounds (on by default) and
-    // debug mode (off by default; read at each level start)
-    const bindSwitch = (cls, key, on, apply) => {
-      try { const v = localStorage.getItem(key); if (v) on = v === 'on'; } catch (_) {}
-      const btns = document.querySelectorAll(cls);
-      const show = () => { apply(on); btns.forEach((b) => b.setAttribute('aria-checked', String(on))); };
-      btns.forEach((b) => b.addEventListener('click', () => {
-        on = !on; show(); this.audio.init(); this.audio.click();
-        try { localStorage.setItem(key, on ? 'on' : 'off'); } catch (_) {}
-      }));
-      show();
-    };
-    bindSwitch('.opt-steps', 'pr-footsteps', true, (on) => { this.audio.footstepsOn = on; });
-    bindSwitch('.opt-debug', 'pr-debug', false, (on) => { this.debug = on; });
+    // the controls card: from the HUD it pauses the run and Back (or Esc) resumes it; from the pause card Back returns there
+    document.querySelectorAll('.btn-help').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.state === 'playing') { this.helpFrom = 'run'; this.pause('help'); }
+      else if (this.state === 'paused') { this.helpFrom = 'pause'; this.hud.showScreen('help'); }
+    }));
+    document.getElementById('btn-help-close').addEventListener('click', () => this.closeHelp());
+    document.getElementById('btn-menu-help').addEventListener('click', () => { this.audio.init(); this.audio.click(); this.helpFrom = 'menu'; this.hud.showScreen('help', false); });
 
     // menu track: browsers only allow sound after a gesture, so it starts on the first touch, click or key at the menu
     const wake = () => { if (this.state === 'menu') { this.audio.init(); this.menuAudio(); } };
     ['pointerdown', 'touchend', 'keydown'].forEach((ev) => addEventListener(ev, wake, { capture: true, passive: true }));
 
-    const muteBtn = document.getElementById('btn-mute');
-    const toggleMute = () => { this.audio.init(); this.audio.setMuted(!this.audio.muted); muteBtn.classList.toggle('muted', this.audio.muted); };
-    muteBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); });
+    // sound: on the HUD and on the pause card, both showing the same state
+    const muteBtns = document.querySelectorAll('.btn-mute');
+    const toggleMute = () => { this.audio.init(); this.audio.setMuted(!this.audio.muted); muteBtns.forEach((b) => b.classList.toggle('muted', this.audio.muted)); };
+    muteBtns.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); }));
     addEventListener('keydown', (e) => {
       const live = this.state === 'playing' || this.state === 'frozen';
       // Space: put away what you hold up; else use the action within reach (take the note / map); else hold up the selected item
@@ -146,15 +154,16 @@ class Game {
       if (this.briefing.open && live) {
         if (['Escape', 'Enter', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); this.closeBriefing(); return; }
       }
-      // the open map: Esc puts it away (instead of pausing); + / − zoom it
-      if (this.mapView.open && live) {
-        if (e.code === 'Escape') { e.preventDefault(); this.toggleMap(); return; }
-        if (ZOOM_KEYS[e.code] && this.mapView.hold.zoom) { e.preventDefault(); this.mapView.zoomBy(ZOOM_KEYS[e.code]); return; }
+      // the open map: Esc puts it away (instead of pausing)
+      if (this.mapView.open && live && e.code === 'Escape') { e.preventDefault(); this.toggleMap(); return; }
+      if (e.code === 'Escape') {
+        if (this.state === 'playing') this.pause();
+        else if (this.state === 'paused') { if (this.hud.showing('help')) this.closeHelp(); else this.resume(); }
       }
-      if (e.code === 'Escape' || e.code === 'KeyP') { if (this.state === 'playing') this.pause(); else if (this.state === 'paused') this.resume(); }
       if (e.code === 'Escape' && this.state === 'menu' && !document.getElementById('screen-settings').classList.contains('hidden')) this.hud.showScreen('menu');
+      if (e.code === 'Escape' && this.state === 'menu' && this.hud.showing('help')) this.closeHelp();
       if (e.code === 'KeyM') toggleMute();
-      if ((e.code === 'KeyQ' || e.code === 'KeyG') && this.state === 'playing') this.dropQueued = true;
+      if ((e.code === 'KeyQ' || e.code === 'KeyG') && this.state === 'playing' && !this.heldItem()) this.dropQueued = true;   // not while an item is held up: the game's controls are off
     });
     // tapping or clicking an item holds it up straight away (and selects it)
     for (const d of this.ITEMS) d.btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (this.state === 'playing') this.useItem(d.id); });
@@ -171,8 +180,8 @@ class Game {
   toggleMap() {
     if (!this.hasMap()) return;
     if (!this.mapView.open && this.briefing.open) this.briefing.dismiss();
-    if (!this.mapView.open) this.mapView.setHint(isTouch ? 'Drag on the right to turn' : 'Drag to turn');
     this.mapView.show(!this.mapView.open);
+    if (this.mapView.open) this.mapSwing = true;   // the camera swings behind the explorer (see update)
     this.syncHolding();
     this.audio.noiseBurst({ type: 'bandpass', freq: 2200, q: 1, dur: 0.22, gain: 0.07, attack: 0.01, sweepTo: this.mapView.open ? 3200 : 1200 });
   }
@@ -181,16 +190,23 @@ class Game {
   // put away the item you hold up, by hand (Space)
   closeHeld() { if (this.mapView.open) this.toggleMap(); else if (this.briefing.open) this.closeBriefing(); }
 
-  // keep the items in step with what the world says you have: a new one joins the end, gets selected and glows
-  // until you first hold it up
+  // keep the items in step with what the world says you have: a new one joins the end, gets selected and is held up
+  // straight away, as if tapped (it glows until then, in case it can't open yet). Debug (Start with all items) hands everything over at
+  // the start, quietly: no glow, nothing opens, and the first item stays selected.
   syncItems() {
+    const found = [];
     for (const d of this.ITEMS) {
       const i = this.items.indexOf(d.id), has = this.world ? d.has() : false;
-      if (has && i < 0) { this.items.push(d.id); this.itemSel = this.items.length - 1; this.hud.attention(d.btn, true); }
-      else if (!has && i >= 0) { this.items.splice(i, 1); this.hud.attention(d.btn, false); }
+      if (has && i < 0) {
+        this.items.push(d.id);
+        if (!DEBUG.items) { this.itemSel = this.items.length - 1; this.hud.attention(d.btn, true); found.push(d.id); }
+      } else if (!has && i >= 0) { this.items.splice(i, 1); this.hud.attention(d.btn, false); }
     }
     this.itemSel = clamp(this.itemSel, 0, Math.max(0, this.items.length - 1));
     this.hud.setItems(this.items, this.items[this.itemSel] ?? null);
+    // held up at once, so its name and glow are kept for the moment it's first put away (syncHolding)
+    for (const id of found) this.unseen.add(id);
+    if (found.length && this.state === 'playing') this.useItem(found[found.length - 1]);
   }
   selectItem(i) {
     const n = this.items.length;
@@ -209,23 +225,26 @@ class Game {
     this.syncItems();
   }
 
-  // Holding an item up (the map, the note): it covers almost the whole screen and the HUD steps aside
-  // (style.css, body.holding). Each item's `hold` says which pads still work ('both', 'right' or 'none'), whether it
-  // zooms and whether the game pauses while it's open (see held.js).
+  // Holding an item up (the map, the note): it covers almost the whole screen, the HUD and both pads step aside
+  // (style.css, body.holding) and the game's own controls are off; the item handles its own gestures. Its `hold`
+  // says whether the game pauses while it's open (see held.js).
   heldItem() { return this.mapView.open ? this.mapView : this.briefing.open ? this.briefing : null; }
   syncHolding() {
     const item = this.heldItem();
     if (item === this.heldNow) return;
     this.heldNow = item;
     this.holding = !!item;
-    const h = item?.hold, move = h?.pads === 'both', look = h?.pads === 'both' || h?.pads === 'right';
     document.body.classList.toggle('holding', !!item);
-    document.body.classList.toggle('hold-move', !!item && move);
-    document.body.classList.toggle('hold-look', !!item && look);
     this.input.reset();
-    this.input.setHold(item ? { move, look, zoom: !!h.zoom } : null);
+    this.input.setHold(!!item);
     if (item) { this.relock = this.input.locked || this.relock; this.input.releaseLock(); }
     else if (this.relock) { this.relock = false; if (!isTouch && (this.state === 'playing' || this.state === 'frozen')) this.input.requestLock(); }   // put it away and the mouse looks again, no extra click
+    // a new item opened by itself the moment you found it, so the HUD was away: it introduces itself (its name and a
+    // glow on its button) the first time it's put away
+    if (!item && this.unseen.size) {
+      for (const d of this.ITEMS) if (this.unseen.has(d.id) && this.items.includes(d.id)) this.hud.introduce(d.btn);
+      this.unseen.clear();
+    }
   }
 
   // the world's briefing card (the glacier: a note with a sketch), one of your items (see ITEMS)
@@ -246,6 +265,7 @@ class Game {
 
   showMenu() {
     this.state = 'menu';
+    this.hud.clearToasts();
     this.hud.setAccent(MENU_ACCENT);
     this.hud.showScreen('menu');
     document.body.classList.add('at-menu');
@@ -267,12 +287,20 @@ class Game {
     this.renderer.setSize(innerWidth, innerHeight);
   }
 
-  pause() {
+  // screen: the card shown over the paused run (the pause card, or the controls card opened from the HUD)
+  pause(screen = 'pause') {
     this.state = 'paused';
     this.input.releaseLock();
     this.input.reset();
-    this.hud.showScreen('pause');
+    this.hud.showScreen(screen);
     if (this.audio.ctx) this.audio.ctx.suspend();
+  }
+
+  // the controls card goes back where it was opened from: the pause card, or straight into the run
+  closeHelp() {
+    if (this.helpFrom === 'menu') { this.audio.click(); this.hud.showScreen('menu'); }
+    else if (this.helpFrom === 'pause') this.hud.showScreen('pause');
+    else this.resume();
   }
 
   resume() {
@@ -294,7 +322,7 @@ class Game {
     const last = idx === WORLDS.length - 1;
     const dest = last ? def : WORLDS[idx + 1];
     const spot = w.portalSpots[0];
-    w.portal = createPortal({ dest, gem: def.gem, destIndex: last ? -1 : idx + 1, x: spot.x, y: w.heightAt(spot.x, spot.z), z: spot.z, label: last ? 'The Way Home' : null, heightAt: w.heightAt });
+    w.portal = createPortal({ dest, gem: def.gem, destIndex: last ? -1 : idx + 1, x: spot.x, y: w.heightAt(spot.x, spot.z), z: spot.z, heightAt: w.heightAt });
     w.scene.add(w.portal.group);
     w.colliders.push(...w.portal.colliders);
     w.gems = [];
@@ -309,6 +337,7 @@ class Game {
 
   // fresh gems + empty portal for this level
   setupLevel(w) {
+    this.hud.clearToasts();
     for (const g of w.gems) w.scene.remove(g.group);
     w.gems = [];
     this.carried = [];
@@ -317,8 +346,9 @@ class Game {
     w.portal.setQuota(this.quota);
     const count = this.quota + GEMS.extraPerLevel;
     const pp = w.portal.position;
+    const portalGap = PORTAL.safeRadius + GEMS.portalClearances[Math.min(w.index, GEMS.portalClearances.length - 1)]; // measured from the portal's centre
     for (let i = 0; i < count; i++) {
-      const avoid = [{ x: pp.x, z: pp.z, d: 30 }, ...w.gems.map((g) => ({ x: g.group.position.x, z: g.group.position.z, d: 40 }))];
+      const avoid = [{ x: pp.x, z: pp.z, d: portalGap },...w.gems.map((g) => ({ x: g.group.position.x, z: g.group.position.z, d: 40 }))];
       const s = findSpot(this.rng, w, { avoid });
       const gem = createGem(w.def.gem);
       gem.group.position.set(s.x, w.heightAt(s.x, s.z) + 1.3, s.z);
@@ -327,7 +357,19 @@ class Game {
     }
     this.base = this.baseSpot();
     if (w.mechanics) w.mechanics.setup({ world: w, rng: this.rng, portal: { x: pp.x, z: pp.z }, base: this.base, gems: this.groundGemSpots() });
-    if (this.debug) w.mechanics?.grantAll?.();   // debug mode: start out holding everything this world lets you find
+    // props filed by area for the explorer's and the hunter's collisions: after the mechanics, which may move some (the ice hole's)
+    w.grid = colliderGrid(w.colliders);
+    if (DEBUG.items) w.mechanics?.grantAll?.();   // debug: start out holding everything this world lets you find
+    if (DEBUG.gems[w.def.id]) for (const g of w.gems) this.carry(g);   // debug: start carrying every gem the portal needs
+  }
+
+  // a gem off the ground and onto your back
+  carry(g) {
+    g.state = 'carried';
+    this.world.scene.remove(g.group);
+    this.carried.push(g);
+    this.player.setCarried(this.carried.length);
+    this.updateGemHud();
   }
 
   groundGemSpots() {
@@ -346,6 +388,7 @@ class Game {
     this.catches = 0;
     this.level = 0;
     this.callTaught = false;
+    this.toldSlowed = false;  // the first gem's toast: once per run, in the first world
     this.hud.setLives(this.lives, GAME.lives);
     this.hud.showScreen(null);
     this.input.enabled = true;
@@ -379,7 +422,7 @@ class Game {
       this.audio.setAmbient(w.audio.ambient, w.audio.music);
       this.hud.setAccent(def.theme.css);
       for (const d of this.ITEMS) this.hud.attention(d.btn, false);
-      this.items = []; this.itemSel = 0;   // each world's items stay behind when you leave it
+      this.items = []; this.itemSel = 0; this.unseen.clear();   // each world's items stay behind when you leave it
       this.input.consumeWheel();
       this.syncItems();
       this.updateGemHud();
@@ -389,7 +432,7 @@ class Game {
         this.hud.fade(false);
         this.state = 'playing';
         this.clock.getDelta();
-        this.hud.showBanner(def.name, def.tagline);
+        this.hud.showBanner(worldText(def, 'name'), worldText(def, 'tagline'));
         this.syncItems();
         // the first hint of a run: the world's own (introHint), otherwise how to send a Resonance Call
         // (never in a world where the call is silent)
@@ -433,17 +476,16 @@ class Game {
 
   updateGemHud() {
     const p = this.world.portal;
-    this.hud.setWorld(this.world.def.name);
+    this.hud.setWorld(worldText(this.world.def, 'name'));
     this.hud.setGems(p.filled, p.quota, this.carried.length, p.active);
     this.hud.setDrop(this.carried.length > 0);
     this.player.speedMul = carryFactor(this.carried.length);
   }
 
-  // place a carried gem back on the ground
+  // place a carried gem back on the ground, looking as it did before you found it (only a tool or being close lights it)
   putDown(gem, x, z) {
     const w = this.world;
     gem.state = 'ground';
-    gem.marked = true;
     gem.blockPickup = true;
     gem.lit = 0; gem.litTarget = 0;
     gem.group.position.set(x, w.heightAt(x, z) + 1.3, z);
@@ -504,14 +546,17 @@ class Game {
       this.audio.stopMusic(1.5);
       this.hud.setDanger(0);
       this.hud.setDrop(false); this.hud.setAction(null);
-      setTimeout(() => this.hud.showEnd(false, `${this.world.def.monsterName[0].toUpperCase() + this.world.def.monsterName.slice(1)} got you in ${this.world.def.name}.`, this.stats()), 700);
+      setTimeout(() => this.hud.showEnd(false, tr('end.loseText', { hunter: worldText(this.world.def, 'hunter'), world: worldText(this.world.def, 'name') }), this.stats()), 700);
       return;
     }
     this.state = 'transition';
     this.hud.fade(true, '#7a0010');
     setTimeout(() => {
       this.spawnPlayerAndMonster();
-      this.hud.toast(`${this.world.def.monsterName} caught you — ${this.lives} ${this.lives === 1 ? 'life' : 'lives'} left${lost ? ` · ${lost} gem${lost === 1 ? '' : 's'} dropped` : ''}${this.respawnNote ? ` · ${this.respawnNote}` : ''}`, 3600);
+      const parts = [tr('toast.caught', { hunter: worldText(this.world.def, 'hunter'), count: this.lives })];
+      if (lost) parts.push(tr('toast.dropped', { count: lost }));
+      if (this.respawnNote) parts.push(this.respawnNote);
+      this.hud.toast(parts.join(' · '), 3600);
       this.hud.fade(false);
       this.state = 'playing';
       this.clock.getDelta();
@@ -527,54 +572,66 @@ class Game {
     this.audio.stopMusic(2.5);
     this.hud.setDanger(0);
     this.hud.setDrop(false); this.hud.setAction(null);
-    setTimeout(() => this.hud.showEnd(true, 'Three worlds crossed. The way home closes behind you.', this.stats(true)), 900);
+    setTimeout(() => this.hud.showEnd(true, tr('end.winText'), this.stats(true)), 900);
+  }
+
+  // through the portal of the last world open so far: the way on isn't drawn yet. The run ends here, over the inside
+  // of that portal, and the menu's calm track takes over
+  beyond() {
+    const crossed = this.world.def, ahead = WORLDS.slice(this.level + 1);
+    this.hud.setCall(false);
+    this.putAway();
+    this.state = 'over';
+    this.input.releaseLock();
+    this.hud.setDanger(0);
+    this.hud.setDrop(false); this.hud.setAction(null);
+    this.audio.whoosh();
+    this.audio.stopMusic(1.2);
+    this.hud.fade(true, ahead[0].theme.css);
+    setTimeout(() => {
+      this.world.mechanics?.reset();
+      this.syncItems();
+      this.hud.showBeyond({
+        title: has(`${crossed.id}.leftBehind`) ? worldText(crossed, 'leftBehind') : tr('beyond.title'),
+        stats: [[tr('end.time'), this.clockText()], [tr('end.delivered'), this.delivered], [tr('end.caught'), this.catches]],
+        art: beyondIllustration(crossed, ahead),
+        backdrop: portalBackdrop(ahead[0].theme),
+      });
+      this.hud.fade(false);
+      this.audio.crossed();
+      this.menuAudio();
+    }, 650);
+  }
+
+  clockText() {
+    const m = Math.floor(this.time / 60), s = Math.floor(this.time % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
   }
 
   stats(win = false) {
-    const m = Math.floor(this.time / 60), s = Math.floor(this.time % 60);
     return [
-      ['Time', `${m}:${String(s).padStart(2, '0')}`],
-      win ? ['Lives left', this.lives ?? '—'] : ['World', this.world ? this.world.def.name : '—'],
-      ['Gems delivered', this.delivered],
-      ['Caught', this.catches],
+      [tr('end.time'), this.clockText()],
+      win ? [tr('end.livesLeft'), this.lives ?? tr('end.none')] : [tr('end.world'), this.world ? worldText(this.world.def, 'name') : tr('end.none')],
+      [tr('end.delivered'), this.delivered],
+      [tr('end.caught'), this.catches],
     ];
   }
 
   // ---------- Loop ----------
-
-  // the landing copy's right edge, as a fraction of the screen width, so the menu scene can frame the portals beside it.
-  // Re-measured a few times a second: fonts loading or the device's text size can change it after startup.
-  trackMenuCopy(t) {
-    if (t - (this._copyT || 0) < 0.25) return;
-    this._copyT = t;
-    const el = document.querySelector('#screen-menu .landing-copy');
-    if (!el || !el.offsetParent) return; // hidden (e.g. Settings is open): keep the last framing
-    this.menu.setCopyRect(el.getBoundingClientRect().right / innerWidth);
-  }
 
   frame() {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = performance.now() / 1000;
     // held upright (or a window taller than wide): the rotate notice covers the screen, so pause and draw nothing
     if (PORTRAIT.matches) { if (this.state === 'playing') this.pause(); return; }
-    if (this.state === 'menu' && this.menu) {
-      this.trackMenuCopy(t);
-      this.menu.update(dt, t, this.camera);
-      this.renderer.render(this.menu.scene, this.camera);
-      return;
-    }
-    if (this.menu && (this.camera.zoom !== 1 || (this.camera.view && this.camera.view.enabled))) this.menu.release(this.camera);
+    if (this.state === 'menu') return; // the menu and Settings are drawn pages that cover the canvas: nothing to render
     if (!this.world) return;
     if (this.state === 'playing' && this.heldItem()?.hold.pauses) { this.state = 'frozen'; this.clock.getDelta(); }
     if (this.state === 'playing') this.update(dt, t);
     else if (this.state === 'transition' || this.state === 'over' || this.state === 'frozen') {
       if (this.state === 'frozen') {
-        // a held item that pauses the game: the world is frozen, the music plays on, and the camera turns if allowed
+        // a held item that pauses the game: the world is frozen and the music plays on
         this.audio.update(dt, {});
-        const w = this.world;
-        this.rig.update(dt, this.player, this.input.consumeLook(), w.heightAt, false, t - this.input.lastLookTime, w.colliders);
-        if (w.constrainCamera) w.constrainCamera(this.camera, this.rig, this.player.position, dt);
-        this.heldItem()?.zoomBy(this.input.consumeZoom());
         if (!this.heldItem()?.hold.pauses) this.state = 'playing';
       }
       this.world.update(dt, t, this.camera, this.player.position);
@@ -589,9 +646,10 @@ class Game {
     const P = this.player.position;
     this.time += dt;
     const look = this.input.consumeLook();
+    this.input.walkOnly = this.shot.active;   // a room with a fixed shot is too small to run in
     const move = this.input.getMove();
     const moving = Math.hypot(move.x, move.y) > 0.1;
-    this.player.update(dt, move, this.rig.yaw, w, null, (k) => this.audio.footstep(w.audio.footstep, k));
+    this.player.update(dt, move, this.rig.moveYaw(move), w, null, (k) => this.audio.footstep(w.audio.footstep, k));
     // the camera swings behind the explorer while walking, but not when walking backward (S): the explorer turns to face
     // the camera and walks straight towards it, instead of the camera chasing round in a circle. It also waits until the
     // explorer has finished turning to its walking direction (e.g. S then W), so it doesn't wobble while the heading sweeps round.
@@ -599,18 +657,38 @@ class Game {
     const turned = Math.abs(Math.atan2(Math.sin(turnLeft), Math.cos(turnLeft))) < 0.35;
     const follow = moving && move.y > -0.1 && turned;
     this.rig.update(dt, this.player, look, w.heightAt, follow, t - this.input.lastLookTime, w.colliders);
-    // With the map open (you can't walk then), turning the camera (right side of the screen / mouse) also turns the
-    // explorer to face where the camera looks, so the map's arrow (the explorer's heading) turns with it.
-    // (Once you turn the camera, it keeps easing until it's aligned; closing the map stops it.)
-    if (!this.mapView.open || moving) this.mapAlign = false;
-    else if (t - this.input.lastLookTime < 0.1) this.mapAlign = true;
-    if (this.mapAlign) {
-      const want = this.rig.yaw + Math.PI;
-      this.player.heading = dampAngle(this.player.heading, want, 16, dt);
-      this.player.object.rotation.y = this.player.heading;
-      if (Math.abs(Math.atan2(Math.sin(want - this.player.heading), Math.cos(want - this.player.heading))) < 0.003) this.mapAlign = false;
+    // With the map open (you can't walk then), its heading dial or A / D turn the explorer and the camera together, so
+    // the map's arrow (the explorer's heading) turns and the view behind the map keeps its angle to you.
+    if (this.mapView.open) {
+      const k = this.input.keys, key = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0), aim = this.mapView.aim();
+      let d = 0;
+      if (key) { d = -key * MAP_TURN * dt; this.mapView.aimed(); }   // D turns clockwise, as the mouse does
+      else if (aim !== null) {
+        // the shortest way round to the dial's heading, easing in over the last stretch
+        const off = Math.atan2(Math.sin(aim - this.player.heading), Math.cos(aim - this.player.heading));
+        d = Math.sign(off) * Math.min(Math.abs(off), MAP_AIM * dt, Math.abs(off) * 12 * dt + 0.002);
+        if (Math.abs(off) < 0.003) this.mapView.aimed();
+      }
+      if (d) {
+        this.rig.yaw += d;
+        this.player.heading += d;
+        this.player.object.rotation.y = this.player.heading;
+      }
+    }
+    // Opening the map swings the camera behind the explorer, so the arrow, the explorer and the way W goes all agree
+    // while you turn and once you close it. Closing before it's done finishes it at once. A room's fixed shot holds
+    // its own view, so there is nothing to swing.
+    if (this.mapSwing) {
+      const want = this.player.heading + Math.PI;
+      if (this.shot.active) this.mapSwing = false;
+      else if (!this.mapView.open) { this.rig.yaw = want; this.mapSwing = false; }
+      else {
+        this.rig.yaw = dampAngle(this.rig.yaw, want, MAP_SWING, dt);
+        if (Math.abs(Math.atan2(Math.sin(want - this.rig.yaw), Math.cos(want - this.rig.yaw))) < 0.003) { this.rig.yaw = want; this.mapSwing = false; }
+      }
     }
     if (w.constrainCamera) w.constrainCamera(this.camera, this.rig, P, dt); // e.g. keep it inside the ice hole's cave
+    this.shot.update(this.camera, this.rig, P, dt, w.fixedShot);
 
     // world mechanics (e.g. snow storms), then the hunter, whose brain reads the mechanics' signals
     if (w.mechanics) {
@@ -662,25 +740,22 @@ class Game {
       this.hud.setCall(this.resonance.charging, this.resonance.radius, this.resonance.radius / CALL.maxRadius, inRing, !!this.resonance.trailTarget);
     }
 
-    // gems on the ground: proximity hum, pickup. Until you have a way to find gems (the call, or the world's map)
-    // they only hum from right next to them
-    const humR = callOk || this.hasMap() ? GEMS.humRadius : GEMS.humRadiusBlind;
+    // gems on the ground: proximity glimmer and hum, pickup. Rule for every world: until you hold a way to find gems
+    // (a gem-finding tool: the Resonance Call, or the Glacier's map) they stay silent and only glimmer from right
+    // next to them; the tool brings the hum and the wider glimmer
+    const canFind = callOk || this.hasMap();
+    const humR = canFind ? GEMS.humRadius : GEMS.humRadiusBlind;
     let near = 0;
     for (const g of ground) {
       const gp = g.group.position;
       const gd = Math.hypot(gp.x - P.x, gp.z - P.z);
       g.near = clamp(1 - gd / humR, 0, 1);
-      near = Math.max(near, g.near);
+      if (canFind) near = Math.max(near, g.near);
       if (g.blockPickup && gd > GEMS.pickupRadius + 1.5) g.blockPickup = false;
       if (!g.blockPickup && gd < GEMS.pickupRadius && Math.abs(gp.y - P.y - 1) < 2.5) {
-        g.state = 'carried';
-        g.marked = false;
-        w.scene.remove(g.group);
-        this.carried.push(g);
-        this.player.setCarried(this.carried.length);
+        this.carry(g);
         this.audio.pickup();
-        this.updateGemHud();
-        if (this.delivered === 0 && this.carried.length === 1 && this.level === 0) this.hud.toast('This gem is slowing me down...', 3600);
+        if (this.level === 0 && !this.toldSlowed) { this.toldSlowed = true; this.hud.toast(tr('toast.firstGem'), 3600); }
       }
       g.update(dt, t);
     }
@@ -707,6 +782,7 @@ class Game {
           w.monster.object.visible = false;
           this.hud.setDanger(0);
           this.audio.activate();
+          if (this.level === 0) this.hud.toast(tr('toast.portalOpen'), 3200);   // only the first world's portal says it
         }
         this.updateGemHud();
       }
@@ -714,6 +790,7 @@ class Game {
     if (portal.active && portal.contains(P)) {
       this.hud.setCall(false);
       if (this.level === WORLDS.length - 1) { this.win(); return; }
+      if (this.level + 1 >= GAME.openWorlds) { this.beyond(); return; }
       this.enterLevel(this.level + 1);
       return;
     }
@@ -724,7 +801,6 @@ class Game {
     if (steps && !this.heldItem()) this.selectItem(this.itemSel + steps);
     if (!this.hasMap() && this.mapView.open) this.putAway();
     if (this.mapView.open) {
-      this.mapView.zoomBy(this.input.consumeZoom());
       this.mapView.draw(w, {
         player: P, heading: this.player.heading, gems: this.groundGemSpots(), t,
         portal: { x: portal.position.x, z: portal.position.z }, ...(w.mechanics?.mapMarks ? w.mechanics.mapMarks() : {}),

@@ -6,11 +6,11 @@ export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
-    this.footstepsOn = true;
     this.footstepVolume = 0.35; // relative to each world's footstep gain
     this.ambient = null;
     this.sparkleTimer = 2;
     this.hbTimer = 0;
+    this.onHeartbeat = null;   // (danger) => {}: called on every heartbeat, muted or not (the game vibrates with it)
     this.level = 1;     // overall level of everything but the master mute: 1 at the menu, AUDIO.runLevel in a run
   }
 
@@ -225,22 +225,23 @@ export class AudioEngine {
         const v = 0.15 + danger * 0.5;
         this.tone({ freq: 62, type: 'sine', dur: 0.22, gain: v, glideTo: 40 });
         this.tone({ freq: 58, type: 'sine', dur: 0.2, gain: v * 0.7, glideTo: 38, when: 0.2 });
+        this.onHeartbeat?.(danger);
         this.hbTimer = 1.1 - danger * 0.7;
       }
     } else this.hbTimer = 0;
-    // portal hum
-    this.humGain.gain.setTargetAtTime(portalProximity * 0.18, ctx.currentTime, 0.2);
+    // portal hum (kept low: you hear it at every start, respawn and delivery)
+    this.humGain.gain.setTargetAtTime(portalProximity * 0.115, ctx.currentTime, 0.2);
     this.humA.frequency.setTargetAtTime(portalFreq, ctx.currentTime, 0.3);
     this.humB.frequency.setTargetAtTime(portalFreq * 1.5, ctx.currentTime, 0.3);
     // gem hum: louder and higher as you get closer
     const now = ctx.currentTime;
-    const gv = gemNear * gemNear * 0.11;
+    const gv = gemNear * gemNear * 0.088;
     this.gemHum.g.gain.setTargetAtTime(gv, now, 0.15);
     this.gemHumTrem.gain.setTargetAtTime(gv * 0.8, now, 0.15);
     this.gemHum.oscs[0].frequency.setTargetAtTime(520 + gemNear * 320, now, 0.2);
     this.gemHum.oscs[1].frequency.setTargetAtTime((520 + gemNear * 320) * 1.5, now, 0.2);
     // call: a chord that rises with the ring
-    const cv = charging ? 0.05 + call * 0.05 : 0;
+    const cv = charging ? 0.04 + call * 0.04 : 0;
     this.callHum.g.gain.setTargetAtTime(cv, now, charging ? 0.25 : 0.12);
     [1, 1.5, 2].forEach((m, i) => this.callHum.oscs[i].frequency.setTargetAtTime((180 + call * 160) * m, now, 0.2));
   }
@@ -248,7 +249,7 @@ export class AudioEngine {
   // ---------- Sound effects ----------
 
   footstep(p, intensity = 1) {
-    if (!this.ctx || !p || !this.footstepsOn) return;
+    if (!this.ctx || !p) return;
     const v = this.footstepVolume * intensity;
     this.noiseBurst({ type: p.filter || 'bandpass', freq: p.freq * (0.85 + Math.random() * 0.3), q: p.q ?? 1, dur: p.decay, gain: p.gain * v });
     if (p.blip) this.tone({ freq: p.blip * (0.9 + Math.random() * 0.2), type: 'sine', dur: p.decay * 1.2, gain: p.gain * 0.5 * v, glideTo: p.blip * 0.5 });
@@ -324,6 +325,14 @@ export class AudioEngine {
     const seq = [523.25, 659.25, 783.99, 1046.5, 1318.5];
     seq.forEach((f, i) => this.tone({ freq: f, type: 'triangle', dur: 1.4, gain: 0.18, when: i * 0.14, bus: this.music }));
     [261.6, 329.6, 392].forEach((f) => this.tone({ freq: f, type: 'sine', dur: 2.6, gain: 0.1, when: 0.7, attack: 0.3 }));
+  }
+
+  // onto the path not yet drawn: a rising glass arpeggio, ringing on while the menu's calm track fades in
+  crossed() {
+    [523.25, 659.25, 783.99, 1046.5, 1174.66].forEach((f, i) => {
+      this.tone({ freq: f, dur: 3.2, gain: 0.12, when: 0.6 + i * 0.22, bus: this.music });
+      this.tone({ freq: f * 2.01, dur: 1.6, gain: 0.04, when: 0.6 + i * 0.22, bus: this.music });
+    });
   }
 
   lose() {
