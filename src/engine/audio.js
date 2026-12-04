@@ -1,5 +1,6 @@
 // Procedural audio (Web Audio). No audio files: every sound is synthesised.
 // Worlds describe their sound as data (ambient layers, music, footstep, growl).
+import { soundRandom } from './testMode.js';
 import { Music } from './music.js';
 
 export class AudioEngine {
@@ -42,7 +43,7 @@ export class AudioEngine {
     const len = ctx.sampleRate * 2;
     this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < len; i++) d[i] = soundRandom() * 2 - 1;
 
     // portal hum
     this.humGain = this.gain(0, this.amb);
@@ -130,7 +131,7 @@ export class AudioEngine {
     g.gain.exponentialRampToValueAtTime(gain, t0 + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     s.connect(f); f.connect(g); g.connect(bus || this.sfx);
-    s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + 0.05);
+    s.start(t0, soundRandom() * 1.5); s.stop(t0 + dur + 0.05);
   }
 
   // ---------- Ambient ----------
@@ -251,14 +252,14 @@ export class AudioEngine {
   footstep(p, intensity = 1) {
     if (!this.ctx || !p) return;
     const v = this.footstepVolume * intensity;
-    this.noiseBurst({ type: p.filter || 'bandpass', freq: p.freq * (0.85 + Math.random() * 0.3), q: p.q ?? 1, dur: p.decay, gain: p.gain * v });
-    if (p.blip) this.tone({ freq: p.blip * (0.9 + Math.random() * 0.2), type: 'sine', dur: p.decay * 1.2, gain: p.gain * 0.5 * v, glideTo: p.blip * 0.5 });
+    this.noiseBurst({ type: p.filter || 'bandpass', freq: p.freq * (0.85 + soundRandom() * 0.3), q: p.q ?? 1, dur: p.decay, gain: p.gain * v });
+    if (p.blip) this.tone({ freq: p.blip * (0.9 + soundRandom() * 0.2), type: 'sine', dur: p.decay * 1.2, gain: p.gain * 0.5 * v, glideTo: p.blip * 0.5 });
   }
 
   growl(p, vol = 1) {
     if (!this.ctx || !p || vol < 0.02) return;
     const ctx = this.ctx, t0 = ctx.currentTime, dur = p.decay || 1.2;
-    const f0 = p.baseFreq * (0.9 + Math.random() * 0.2);
+    const f0 = p.baseFreq * (0.9 + soundRandom() * 0.2);
     const out = ctx.createGain();
     out.gain.setValueAtTime(0.0001, t0);
     out.gain.exponentialRampToValueAtTime(p.gain * vol, t0 + 0.12);
