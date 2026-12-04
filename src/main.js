@@ -1,3 +1,4 @@
+import { TEST, reseed } from './engine/testMode.js';   // first: it seeds the random numbers before anything uses them
 import * as THREE from 'three';
 import { tr, has, applyDom } from './i18n/i18n.js';
 import { GAME, PORTAL, GEMS, PLAYER, CALL, AUDIO, carryFactor } from './config.js';
@@ -44,12 +45,12 @@ class Game {
   constructor() {
     const canvas = document.getElementById('game');
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(QUALITY.pixelRatio);
+    this.renderer.setPixelRatio(TEST.lite ? 0.5 : QUALITY.pixelRatio);
     this.renderer.setSize(innerWidth, innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !TEST.lite;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 3000);
@@ -381,7 +382,8 @@ class Game {
   startGame() {
     document.body.classList.remove('at-menu');
     this.gameId++;
-    this.rng = mulberry32((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    reseed();   // ?seed only: every run starts from the same sequence, however long the menu was open
+    this.rng = mulberry32((TEST.seed !== null ? Math.random() * 2 ** 32 : Date.now() ^ (Math.random() * 1e9)) >>> 0);
     this.lives = GAME.lives;
     this.time = 0;
     this.delivered = 0;
@@ -639,6 +641,17 @@ class Game {
       for (const g of this.world.gems) if (g.state === 'ground') g.update(dt, t);
     }
     this.renderer.render(this.world.scene, this.camera);
+  }
+
+  // ?test only: run the game for `seconds` in fixed 60 Hz steps without drawing, much faster than real time where
+  // drawing is slow. It advances only while a run is playing; the game's own timers (toasts, the fade after a catch)
+  // keep real time, so it stops when the run leaves 'playing'. Returns the game seconds actually run.
+  step(seconds) {
+    if (!TEST.on) return 0;
+    const dt = 1 / 60, t = performance.now() / 1000;   // the clock the frame loop passes (shaders, time since the last look)
+    let run = 0;
+    for (; run < seconds && this.state === 'playing'; run += dt) this.update(dt, t);
+    return run;
   }
 
   update(dt, t) {

@@ -5,6 +5,7 @@
 //   bass, arp, perc[]   → each fades in above its `from` intensity
 // Intensity (0..1) comes from the game: how close the monster is. The engine smooths it, so layers
 // swell in as the hunter approaches and drain away after you escape. Changing world crossfades.
+import { soundRandom } from './testMode.js';
 import { mulberry32 } from './noise.js';
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -224,7 +225,7 @@ export class Music {
   }
 
   noise(t, dur, dest) {
-    const n = this.a.noise(false); n.connect(dest); n.start(t, Math.random() * 1.5); n.stop(t + dur + 0.05); return n;
+    const n = this.a.noise(false); n.connect(dest); n.start(t, soundRandom() * 1.5); n.stop(t + dur + 0.05); return n;
   }
 
   filt(type, freq, q, dest) { const f = this.ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; f.connect(dest); return f; }
@@ -322,7 +323,7 @@ export class Music {
     const sr = this.ctx.sampleRate, len = Math.floor(sr * 1.5), N = Math.max(2, Math.round(sr / freq));
     const buf = this.ctx.createBuffer(1, len, sr), y = buf.getChannelData(0);
     let prev = 0;
-    for (let i = 0; i < N; i++) { const v = Math.random() * 2 - 1; prev = prev * 0.5 + v * 0.5; y[i] = prev; }
+    for (let i = 0; i < N; i++) { const v = soundRandom() * 2 - 1; prev = prev * 0.5 + v * 0.5; y[i] = prev; }
     for (let i = N; i < len; i++) y[i] = 0.4985 * (y[i - N] + y[i - N + 1]);
     this.ksCache.set(key, buf);
     return buf;

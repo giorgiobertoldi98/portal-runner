@@ -43,6 +43,7 @@ Each kind of knowledge has one home, so no file grows into a dump and each note 
 ## Running it
 - Quick start: `task` (or `task run`) serves the repo root and opens the browser; `task serve` skips the browser; `task run PORT=3000` changes the port (default 8000). Requires [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/) (uv provides Python; no packages are installed).
 - ES modules don't load from `file://`. Manually: `python3 -m http.server 8000`, then open http://localhost:8000.
+- Switches for checking behaviour (players never set them): `?seed=123` repeats every random choice, `?lite` draws fast at low quality, `?test` enables `__game.step(seconds)` to run the game without drawing. Details in `src/engine/testMode.js`.
 - `task screens` checks every screen's layout at the agreed sizes (`tools/check_screens.py`; Playwright is fetched through uv for this check only, never a game dependency).
 - To try it on a phone: same Wi-Fi, open `http://<computer-ip>:8000` (landscape).
 
