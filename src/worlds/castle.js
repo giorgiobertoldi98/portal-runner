@@ -90,6 +90,7 @@ function build({ quality }) {
   const sleep = () => { mood.set(false, true); tollAt = -1; wakeTimer = Infinity; };
   const mechanics = {
     signals: null,
+    canCall: () => false,   // standing still sends no call here, as in the Glacier
     setup(ctx) { sleep(); audio = null; wakeTimer = CASTLE.wakeDebug ? CASTLE.wakeAfter : Infinity; void ctx; },
     update(dt, t, ctx) {
       audio = ctx.audio;

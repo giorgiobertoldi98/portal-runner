@@ -107,7 +107,7 @@ General principles that guide every design decision. New ones are added here as 
 
 ## Toasts
 Every toast in the game (see Design principles: anything that can be shown instead isn't a toast):
-- **"Stand still… and listen. They answer."** (touch and PC), how to send the Resonance Call: once per run, 3.8 s after the first world that allows the call opens (the Castle in a full run). A world's own intro hint replaces it; a world where the call is silent (the Glacier) skips it.
+- **"Stand still… and listen. They answer."** (touch and PC), how to send the Resonance Call: once per run, 3.8 s after the first world that allows the call opens (the Alien world in a full run). A world's own intro hint replaces it; a world where the call is silent (the Glacier, the Castle) skips it.
 - **"Jump in, my friend"**: the moment the last gem goes into the first world's portal and it opens (other worlds' portals open without it).
 - **"Heavier than it looks, huh?"**: the first time you pick up a gem in the first world, once per run (not again after dropping it or being caught).
 - **"<Hunter> caught you — n lives left · m gems dropped"**: after a catch with lives left; the gems part only if you were carrying some (plus a world's own respawn note, if it has one).
@@ -155,7 +155,7 @@ Why these values:
 4. The portal to the next world appears only once the current world is completed. It never names the world it leads to: the next world is a surprise.
 
 ## Gems
-- Dark gems are hidden. In most worlds they are found by **standing still** (the Resonance Call): a ring of light illuminates nearby gems, and a trail points toward the closest one. A world can silence the call: in the Glacier it never works, and the explorers' map shows the gems instead (see below).
+- Dark gems are hidden. In most worlds they are found by **standing still** (the Resonance Call): a ring of light illuminates nearby gems, and a trail points toward the closest one. A world can silence the call: in the Glacier it never works, and the explorers' map shows the gems instead (see below); in the Castle it never works either.
 - **Proximity hum**, the same rule in every world: a gem only hums once you hold a gem-finding tool. Without one, a gem on the ground is silent and glimmers (turning its colour) only within 4 m, barely beyond the 1.9 m pickup reach, so you can't find gems by wandering around; the glimmer only confirms a gem you're practically touching. With one, it hums and glimmers from within 14 m, louder and brighter as you close in. The tools: the explorers' map in the Glacier, and the Resonance Call in the worlds where it works (for now the call counts as a tool you always hold there).
 - The first hint explaining how to send the call appears the first time the call is available in a run (see Toasts).
 - Gems are hidden well away from the portal: at least 50 m beyond the edge of its safe zone by default (63 m from the portal with the default 13 m zone; set separately for each world in Settings), and at least 40 m from each other. This is a soft rule: if a world has no spot that satisfies it, the gem goes in the best one available.
@@ -209,7 +209,7 @@ The second world: the home of a family of six (mum, dad, grandma, grandpa and tw
 - **Flowers** everywhere (the hall, the well, the gallery, the music room, the crypt) wilt and darken as they wake.
 - **Camera**: the small rooms (the kitchen, the boys' room, the grandparents' room) have a fixed shot from a high corner by the door (see Design principles). Elsewhere the following camera keeps out of walls and ceilings: it comes in when a wall gets between you and it, and swings round towards open space a moment after you stop turning it.
 - **Sound**: asleep, a soft breeze and a music-box lullaby in F major; awake, a colder wind with a low hum and a slow organ in D minor with sparse bells.
-- **Gems**: placeholder gems for now (see Gems); they lie anywhere you can walk, indoors or out, and the Resonance Call works here.
+- **Gems**: placeholder gems for now (see Gems); they lie anywhere you can walk, indoors or out. The Resonance Call is silent here, as in the Glacier, and the Castle has no gem-finding tool yet, so for now its gems only glimmer when you're right next to them.
 
 ## Glacier — the ice hole and the explorers' map
 - **The Resonance Call is silent in the Glacier**: standing still never sends a ring or a trail here. Nothing says so: you find out by standing still. Until you hold the map, gems are silent and only glimmer from within 4 m (see Gems), so the map is effectively the way to find them.
