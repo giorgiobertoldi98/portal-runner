@@ -18,7 +18,7 @@ export const PORTAL = {
 
 export const GEMS = {
   pickupRadius: 1.9,
-  portalClearances: [50, 50, 50], // per level: gems are hidden at least this far beyond the portal's safe zone edge (soft: the best spot is used if none fits)
+  portalClearances: [50, 50, 50, 50], // per level: gems are hidden at least this far beyond the portal's safe zone edge (soft: the best spot is used if none fits)
   extraPerLevel: 0,    // gems in each level on top of the quota (0 = exactly the gems needed)
   humRadius: 14,        // a dark gem starts humming (and faintly glimmering) inside this distance once you have a way to find gems (the Resonance Call, or a world's map)…
   humRadiusBlind: 4,    // …and only this close before that (e.g. the Glacier before you find the explorers' map), so gems aren't found by stumbling around
@@ -47,7 +47,7 @@ export const AUDIO = {
 
 // Game rules.
 export const GAME = {
-  quotas: [3, 3, 3],        // gems to bring to the portal in each level
+  quotas: [3, 3, 3, 3],       // gems to bring to the portal in each level
   openWorlds: 1,            // worlds open so far: the last one's portal leads to the path not yet drawn
   lives: 3,
   monsterSpawnMinDist: 90,  // metres from the player
@@ -94,3 +94,9 @@ export const GLACIER = {
   caveMinDist: 180,         // the ice hole (with the explorers' map) never opens closer than this to the portal or the spawn point
 };
 
+
+// ── The Castle: the family's sleep ──
+export const CASTLE = {
+  wakeDebug: false,         // debug (Settings → Castle → Wake the family): the family wakes a while after you arrive
+  wakeAfter: 20,            // seconds after arriving that the debug switch wakes them
+};

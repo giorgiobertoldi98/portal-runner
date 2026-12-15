@@ -39,10 +39,10 @@ General principles that guide every design decision. New ones are added here as 
 - Every screen must look right on small and large screens alike, and on a phone whether or not the browser's bars (address bar, status bar) are showing: nothing overlaps, is cut off or scrolls where it shouldn't, and controls stay comfortable to reach on touch.
 
 ## Structure
-- The game is a sequence of themed worlds. World order: **Glacier → Alien → Desert**.
+- The game is a sequence of themed worlds. World order: **Glacier → Castle → Alien → Desert**.
 - There is no win: the run ends either when you're caught with no lives left or at the path not yet drawn (see below), beyond the last open world, since more worlds will be added. Only the first world is open for now: stepping through its portal leads to the path not yet drawn. The menu still shows every world's portal.
 - Each world can bring its own hunter behaviour, its own mechanics (e.g. the Glacier's snow storms and ice hole) and its own settings. A world without its own hunter behaviour gets the plain chase.
-- Default rules: 3 lives; 3 gems needed in each of the three worlds. Each world holds exactly the number of gems it needs: no spares. All values in this document are defaults and can be changed in Settings.
+- Default rules: 3 lives; 3 gems needed in each world. Each world holds exactly the number of gems it needs: no spares. All values in this document are defaults and can be changed in Settings.
 
 ## Main menu (landing view)
 - **Drawn, not rendered**: the menu (like Settings and the loading screen) is a page in the same hand-drawn style as the explorers' note (ink outlines and watercolour washes), drawn at dusk: pale ink on deep violet paper. It sets the look for the game's illustrations.
@@ -60,6 +60,7 @@ General principles that guide every design decision. New ones are added here as 
 - **Debug** (every switch off by default, remembered on its own and left alone by Reset to defaults):
   - General, **Start with all items**: every world starts with all the items it lets you find already among your items (in the Glacier: the note and the explorers' map), quietly: none glows or opens by itself, and the first one is selected (without showing it); the paper in the snow and the map on the crate are gone, and the storm devices don't shift as they do when you take the map. Everything else plays as normal. It applies from the next world you enter.
   - Every world, **Start with all gems**: that world starts with you carrying every gem its portal needs (none lie on the ground), at the usual carrying speed.
+  - Castle, **Wake the family**: the family wakes 20 s after you arrive in the Castle (see The Castle), so the night can be seen and tested.
 - **Language**: the game starts in Italian, whatever the browser's language, until you choose another (the choice is remembered). The choice appears only once the game speaks more than one language: each language named in itself, and choosing one restarts the game at the menu in that language (settings are kept). Reset to defaults leaves it alone. Key names are written as that language's keyboards print them (in Italian, Shift is Maiusc and Space is Spazio); the rest (WASD, Q, Esc, M, A / D) are the same in every language.
 - Hints that quote your carrying speeds (Yeti approach speed, storm close chase) update to match the speed lost per gem.
 - **Worlds** (each in its own tab):
@@ -106,7 +107,7 @@ General principles that guide every design decision. New ones are added here as 
 
 ## Toasts
 Every toast in the game (see Design principles: anything that can be shown instead isn't a toast):
-- **"Stand still… and listen. They answer."** (touch and PC), how to send the Resonance Call: once per run, 3.8 s after the first world that allows the call opens (the Alien world in a full run). A world's own intro hint replaces it; a world where the call is silent (the Glacier) skips it.
+- **"Stand still… and listen. They answer."** (touch and PC), how to send the Resonance Call: once per run, 3.8 s after the first world that allows the call opens (the Castle in a full run). A world's own intro hint replaces it; a world where the call is silent (the Glacier) skips it.
 - **"Jump in, my friend"**: the moment the last gem goes into the first world's portal and it opens (other worlds' portals open without it).
 - **"Heavier than it looks, huh?"**: the first time you pick up a gem in the first world, once per run (not again after dropping it or being caught).
 - **"<Hunter> caught you — n lives left · m gems dropped"**: after a catch with lives left; the gems part only if you were carrying some (plus a world's own respawn note, if it has one).
@@ -163,11 +164,12 @@ Why these values:
 - **Look**: every world has its own gem: a solid (not transparent), rough, faceted crystal about 1.6 m across its longest side, floating and turning slowly. Hidden it shows a dark tone; close by (the proximity hum) it glimmers and turns its colour, so in the Glacier a gem lights up only when you're right next to it until you hold the map; revealed by the call it turns its full colour, glows and sends up a plume of particles in its glow colour. A dropped gem looks hidden again.
   - **Glacier: glacier cluster**: a fist of hexagonal ice prisms growing from a frozen lump; dark grey hidden, clear mid blue revealed.
   - **Alien: geode**: a rough, round stone of dark rock, pierced by small holes spread unevenly all around it, through which a pink crystal lining shows from any angle; only the lining glows and turns pink (the rock just catches the light). Hidden, the lining is dark too, so the holes barely show.
+  - **Castle**: its own gem is still to be designed; for now a cluster like the Glacier's in garnet: dark wine hidden, deep red revealed.
   - **Desert: desert rose**: a bloom of rounded crystal petals, a tight bud opening into wider, outward-leaning rings; brown hidden, amber revealed (softer glow so the petals keep their shading).
   - The gems you carry (orbiting the backpack) and the ones in the portal sockets are small versions of the same shape, in the world's revealed colour (the geode's is its pink core). The portal has one socket per gem needed, grouped in one cluster floating in the middle of its opening, above head height so you walk through beneath it: one gem alone in the middle, two side by side, three or more evenly round a faint ring of light in the portal's colour that brightens as they fill (with many gems the ring stops growing and the gems get smaller). An empty socket is that gem in dark smoked glass, full 3D and turning like a filled one, its facets catching the light and its outline glowing faintly in the portal's colour; the gem takes its place when it goes in. The menu's drawn gems mix all three designs.
 
 ## Enemies
-- Each world has one hunter, and each hunter's behaviour is custom to its world.
+- Each world has one hunter, and each hunter's behaviour is custom to its world. The Castle's hunters (the family) are still to come: for now it has none, so nothing chases you there and there are no danger cues.
 - Hunters aim slightly ahead of where you're running rather than at where you are.
 - Hunters walk round rocks, trees and ruins rather than pressing into them, and never squeeze into gaps too narrow for them: they take the nearer way round and keep to it, trying the other side only if it leads nowhere.
 - **Portal safe zone (every world)**: within 13 m of the portal (beyond the 7.5 m insertion range, so you can always feed gems in safely), no hunter can follow you, whatever its distance or state, storms included. While you're inside, it stops chasing, can't enter the zone and can't reach you from its edge, and the danger cues are off. Once you step out, its normal behaviour resumes straight away. Each hunter decides what it does meanwhile (the Yeti goes back to searching, heading away from you; plain-chase hunters walk away from the portal). A radius of 0 turns the safe zone off.
@@ -188,6 +190,26 @@ Why these values:
 
 ### Alien and Desert hunters
 - Plain chase: always know where you are and head for you; in the portal safe zone they walk away from the portal. Custom behaviours to be designed.
+
+## The Castle
+The second world: the home of a family of six (mum, dad, grandma, grandpa and two boys) on a crag above a wooded valley, with a village far below. The family are vampires. Its arrival line: "Warm stone. Long shadows."
+
+- **Two moods.** While the family sleeps it is a golden late afternoon and the castle shows their ordinary life, warm and comforting. Once they wake it is night: moonlight, cold blue light, candles burning pale and fires gone cold or out, and small, sensible things changed. The change takes about 9 seconds and is announced by the belfry bell tolling three times. Nothing exaggerated: the same home, seen at the wrong hour. For now the family only wakes through the debug switch (Settings), until the vampires and their mechanics are added.
+- **Layout.** Split levels side by side rather than floors stacked: the crypt below ground, the ground floor and courtyards, the upper floor, and the wall-walk on top of the curtain walls, joined by stairs. Inside the walls: the courtyard (the gate, the hall's door, the music room's door), the walled garden on the east side, and the four corner towers on the wall-walk. Outside the gate, the forecourt on the cliff edge, where the portal stands and every run begins.
+- **The places** (each recognisable, with few, chosen things):
+  - **Great hall** (huge): a long table laid for six (two tall chairs at the ends, a high chair for the youngest), bread, fruit and milk; the fireplace with the family portrait above it; banners with the family's crest; a grandfather clock; tall windows with sunbeams and dust in the air. Awake: the food is gone and six goblets of red stand at the places, the clock's pendulum stops, the fire burns low and blue, the portrait shows them pale with red eyes.
+  - **Kitchen** (small): the hearth with a pot steaming, a table with a pie cooling, garlic braids and herbs hanging from the beams, copper pans, a still life. Awake: the hearth is dead, the steam gone, the garlic gone, the jug in the painting red.
+  - **Grand stair** up from the hall, flanked by two suits of armour, to the **gallery** that runs the length of the upper floor.
+  - **Library** (huge, tall): shelves to the ceiling, a ladder, a big globe, a reading corner, grandpa's half-played chess game, a writing desk under a tall window, a painting of the family fishing on the lake (awake, their reflections are missing).
+  - **The boys' room** (small): two little beds, a toy chest with a star night-light, a rocking horse, a tower of blocks, a wooden sword and shield, a mobile of stars over the beds, a painting of the boys flying a kite. Awake: the night-light is out, the horse rocks by itself, the mobile turns, the kite in the painting is a bat.
+  - **The grandparents' room** (small): a fire, grandma's rocking chair and knitting, the cat asleep on a cushion, their bed, their wedding portrait. Awake: the fire dies, the chair rocks by itself, the cat sits up with glowing eyes, the roses in the portrait are black.
+  - **Music room**: a grand piano, a cello, a sofa with tea for two, a chandelier. Awake, the piano plays by itself (a few slow notes, heard as you come near).
+  - **The crypt** (below the music room, down a long stair): six coffins of three sizes on stone plinths, flowers on the lids, a teddy bear on the smallest, the boys' crayon drawing on a little easel, tall candle stands, an altar with the crest. Awake: the lids lie open beside empty coffins, red satin inside; the drawing has a moon and fangs.
+  - **Outside**: the courtyard's linden tree with a round bench, the well, the washing line (two little shirts among the clothes), a hay cart; the garden's old oak with the boys' swing, the orchard, vegetable beds, a scarecrow, beehives, a pond with lilies; the bell in the north-west tower's belfry and a telescope on the north-east tower. Awake: the swing sways by itself, the apples have fallen, the pond is black, the scarecrow's head hangs and a crow sits on its arm; butterflies by day, bats round the towers at night; windows glow amber-red from outside and the village lights come on in the valley.
+- **Flowers** everywhere (the hall, the well, the gallery, the music room, the crypt) wilt and darken as they wake.
+- **Camera**: the small rooms (the kitchen, the boys' room, the grandparents' room) have a fixed shot from a high corner by the door (see Design principles). Elsewhere the following camera keeps out of walls and ceilings: it comes in when a wall gets between you and it, and swings round towards open space a moment after you stop turning it.
+- **Sound**: asleep, a soft breeze and a music-box lullaby in F major; awake, a colder wind with a low hum and a slow organ in D minor with sparse bells.
+- **Gems**: placeholder gems for now (see Gems); they lie anywhere you can walk, indoors or out, and the Resonance Call works here.
 
 ## Glacier — the ice hole and the explorers' map
 - **The Resonance Call is silent in the Glacier**: standing still never sends a ring or a trail here. Nothing says so: you find out by standing still. Until you hold the map, gems are silent and only glimmer from within 4 m (see Gems), so the map is effectively the way to find them.

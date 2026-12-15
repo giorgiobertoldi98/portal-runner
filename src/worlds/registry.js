@@ -49,11 +49,12 @@
 // there is no win, the way on is drawn as worlds are added.
 // ─────────────────────────────────────────────────────────────────────────────
 import glacier from './glacier.js';
+import castle from './castle.js';
 import alien from './alien.js';
 import desert from './desert.js';
 import { tr, addStrings } from '../i18n/i18n.js';
 
-export const WORLDS = [glacier, alien, desert];
+export const WORLDS = [glacier, castle, alien, desert];
 WORLDS.forEach((def) => addStrings(def.id, def.strings));
 
 // one of a world's own strings, in the player's language

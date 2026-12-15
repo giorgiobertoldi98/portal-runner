@@ -271,7 +271,7 @@ button.ghost { margin-top: calc(8 * var(--u)); background: transparent; color: #
   /* sized from the width so the name keeps to one line beside the drawing; a longer translation wraps instead */
   font-size: clamp(calc(28 * var(--u)), min(6vw, 11vh), calc(70 * var(--u))); line-height: .95; letter-spacing: .04em; margin: 0 0 calc(14 * var(--u));
   /* the worlds' colours, mixed into the ink so they sit on the page like the rest of the drawing */
-  background: linear-gradient(100deg, color-mix(in srgb, var(--w0, #8fe8ff) 70%, var(--ink)), color-mix(in srgb, var(--w1, #e07bff) 70%, var(--ink)), color-mix(in srgb, var(--w2, #ffc35c) 75%, var(--ink)), color-mix(in srgb, var(--w0, #8fe8ff) 70%, var(--ink)));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--w0, #8fe8ff) 70%, var(--ink)), color-mix(in srgb, var(--w1, #e07bff) 70%, var(--ink)), color-mix(in srgb, var(--w2, #ffc35c) 75%, var(--ink)), color-mix(in srgb, var(--w3, var(--w2, #ffc35c)) 75%, var(--ink)), color-mix(in srgb, var(--w0, #8fe8ff) 70%, var(--ink)));
   background-size: 300% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   text-shadow: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));

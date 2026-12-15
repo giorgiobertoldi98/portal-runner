@@ -26,9 +26,9 @@ Each kind of knowledge has one home, so no file grows into a dump and each note 
 ## How the code is organised
 - No build step, no npm dependencies. Plain ES modules; Three.js 0.160 is loaded from jsDelivr via the importmap in `index.html`.
 - `src/main.js` game loop and state · `src/config.js` default tuning · `src/settings.js` saved settings
-- `src/worlds/` one module per world + `registry.js` (world order, the world contract and optional hooks)
+- `src/worlds/` one module per world + `registry.js` (world order, the world contract and optional hooks); a large world keeps its parts in a folder of its own (`src/worlds/castle/`)
 - `src/hunters/` hunter brains · `src/mechanics/` world-specific mechanics · `src/entities/` player, gems, portal, hunter
-- `src/engine/` terrain, audio (procedural Web Audio), input, camera · `src/ui/` HUD, menu, map, held items, settings
+- `src/engine/` terrain, audio (procedural Web Audio), input, camera (the orbit rig, fixed shots, `roomCamera.js` for worlds of rooms and walls) · `src/ui/` HUD, menu, map, held items, settings
 - `src/i18n/` the player's language: `tr()`, one catalogue per language (each world's own text is in its module)
 - Adding a world = a new file in `src/worlds/` + a registry entry; don't edit other worlds for it.
 
