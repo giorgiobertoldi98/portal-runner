@@ -162,9 +162,9 @@ export class HUD {
     this.el.fade.classList.toggle('on', on);
   }
 
-  showEnd(win, text, stats) {
-    this.el.endTitle.textContent = tr(win ? 'end.win' : 'end.lose');
-    this.el.end.classList.toggle('win', win);
+  // the end of a run: caught with no lives left (a run never ends in a win: the way on is the path not yet drawn)
+  showEnd(text, stats) {
+    this.el.endTitle.textContent = tr('end.lose');
     this.el.endText.textContent = text;
     this.el.endStats.innerHTML = stats.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
     this.showScreen('end');

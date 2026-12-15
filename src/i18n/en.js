@@ -19,6 +19,7 @@ export default {
     debugGems: { label: 'Start with all gems', hint: 'Start this world carrying every gem its portal needs.' },
     applyNext: 'Changes apply from the next run.',
     done: 'Done',
+    playWorld: 'Play this world',
     reset: 'Reset to defaults',
     decrease: 'Decrease {name}',
     increase: 'Increase {name}',
@@ -50,14 +51,11 @@ export default {
   },
 
   end: {
-    win: 'You made it home',
     lose: 'Caught',
-    winText: 'Three worlds crossed. The way home closes behind you.',
     loseText: '{hunter} got you in {world}.',
     again: 'Play again',
     menu: 'Menu',
     time: 'Time',
-    livesLeft: 'Lives left',
     world: 'World',
     delivered: 'Gems delivered',
     caught: 'Caught',

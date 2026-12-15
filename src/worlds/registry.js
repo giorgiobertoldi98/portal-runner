@@ -44,7 +44,8 @@
 //     update(dt, t, camera, playerPos),
 //   }
 // }
-// Each level gets one portal, leading to the next level. The last level's portal leads home (the win).
+// Each level gets one portal, leading to the next level. The last level's portal leads to the path not yet drawn:
+// there is no win, the way on is drawn as worlds are added.
 // ─────────────────────────────────────────────────────────────────────────────
 import glacier from './glacier.js';
 import alien from './alien.js';

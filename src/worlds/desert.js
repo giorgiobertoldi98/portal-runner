@@ -804,8 +804,9 @@ export default {
   id: 'desert',
   // this world's text, per language (see i18n/CLAUDE.md)
   strings: {
-    en: { name: 'Sands of the Pharaohs', tab: 'Desert', tagline: 'Old stone, endless sand.', hunter: 'The Giant Scarab' },
-    it: { tab: 'Deserto' },
+    en: { name: 'Sands of the Pharaohs', tab: 'Desert', tagline: 'Old stone, endless sand.', hunter: 'The Giant Scarab',
+      leftBehind: 'The sands are behind you' },
+    it: { tab: 'Deserto', leftBehind: 'Le sabbie sono alle tue spalle' },
   },
   theme,
   // the gems here: crystal desert roses, amber once revealed (softer glow so the petals keep their shading)

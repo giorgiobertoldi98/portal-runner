@@ -1,12 +1,14 @@
 // The "path not yet drawn" screen's drawings, in the menu's hand (menuArt.js): the island of the world you just
-// crossed, fully inked with a flag planted, and the dotted route going on to the worlds after it, only pencilled in,
-// with a quill resting where the ink stops. Plus the screen's backdrop: the inside of the portal you stepped into.
+// crossed, fully inked with a flag planted, and the dotted route going on to islands only pencilled in, with a quill
+// resting where the ink stops. The pencilled islands are no world in particular, so the drawing fits after any world. Plus the screen's backdrop: the inside of the portal you stepped into.
 // Motion is CSS (the menu's .bob / .swirl classes, plus .pencil and .flag), so reduced motion stills it.
 import { mulberry32 } from '../engine/noise.js';
 import { readInk, islandPortal, wash, hex, f, line, OUTER, INNER } from './menuArt.js';
 
-// the card's drawing (viewBox 470 × 412). crossed: the world just left behind; ahead: the worlds not drawn yet
-export function beyondIllustration(crossed, ahead) {
+const AHEAD = 2;   // pencilled islands on the route on
+
+// the card's drawing (viewBox 470 × 412). crossed: the world just left behind
+export function beyondIllustration(crossed) {
   readInk();
   const rng = mulberry32(31);
   const g = crossed.gem || {}, col = wash(g.col ?? crossed.theme.glow, 0.1);
@@ -14,8 +16,8 @@ export function beyondIllustration(crossed, ahead) {
   const stitch = [9, 19, 29].map((x, k) => `<path d="M${x} ${10 + k}l3 -5 3 5 -3 4z" fill="${col}" ${line(0.6)}/>`).join('');
   const flag = `<path d="M96 4V-70" ${line(1.6)}/><g transform="translate(96 -70)"><path class="flag" d="M0 0L40 6L36 16L42 26L0 24Z" fill="#e8743a" ${line(1.1)}/>${stitch}</g>`;
   const island = islandPortal(crossed, { x: 140, y: 255, s: 0.85, fade: 1 }, 'bz', rng, 'bwash', flag);
-  // the worlds ahead: pencil only, each fainter and smaller, along a route that stops being inked
-  const spots = ahead.map((_, i) => ({ x: 330 + 80 * i, y: 200 - 140 * i, s: 0.55 * 0.58 ** i, o: 0.45 - 0.15 * i }));
+  // the way on: pencil only, each island fainter and smaller, along a route that stops being inked
+  const spots = Array.from({ length: AHEAD }, (_, i) => ({ x: 330 + 80 * i, y: 200 - 140 * i, s: 0.55 * 0.58 ** i, o: 0.45 - 0.15 * i }));
   const sketches = spots.map(({ x, y, s, o }, i) => {
     const pen = `fill="none" ${line(1.2, o)} stroke-dasharray="5 4"`;
     const parts = i ? [OUTER] : [OUTER, INNER, 'M-124 6L-90 50L-40 90L0 140L40 92L90 50L124 6'];

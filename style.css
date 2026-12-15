@@ -157,8 +157,7 @@ body.touch .icon-btn { width: calc(40 * var(--u)); height: calc(40 * var(--u)); 
 .eyebrow { font-size: calc(11 * var(--u)); letter-spacing: .25em; text-transform: uppercase; color: var(--accent); }
 h1 { font-family: Cinzel, serif; font-weight: 800; font-size: clamp(calc(34 * var(--u)), 9vw, calc(48 * var(--u))); letter-spacing: .05em; margin: calc(6 * var(--u)) 0 calc(8 * var(--u)); text-shadow: 0 0 30px var(--accent); }
 h2 { font-family: Cinzel, serif; font-weight: 800; font-size: calc(30 * var(--u)); margin: 0 0 calc(10 * var(--u)); letter-spacing: .05em; }
-#screen-end.win h2 { color: #ffe08a; text-shadow: 0 0 24px #ffb340; }
-#screen-end:not(.win) h2 { color: #ff7a8a; }
+#screen-end h2 { color: #ff7a8a; }
 .lead { font-size: calc(14.5 * var(--u)); line-height: 1.5; opacity: .85; margin: 0 0 calc(18 * var(--u)); }
 .field { margin-bottom: calc(18 * var(--u)); }
 .field label { display: flex; justify-content: space-between; font-size: calc(12 * var(--u)); letter-spacing: .14em; text-transform: uppercase; opacity: .75; margin-bottom: calc(8 * var(--u)); }
@@ -331,6 +330,9 @@ button.ghost { margin-top: calc(8 * var(--u)); background: transparent; color: #
   scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent; }
 .set-head { margin: 0 0 calc(12 * var(--u)); font: 700 clamp(calc(18 * var(--u)), 2.4vw, calc(24 * var(--u))) Cinzel, serif; letter-spacing: .04em; color: var(--ink);
   padding-bottom: calc(6 * var(--u)); border-bottom: 1.5px solid color-mix(in srgb, var(--tab, var(--ink)) 60%, transparent); }
+/* start the run in this tab's world: sits between the title and the settings */
+.paper #set-play { width: auto; margin: 0 0 calc(12 * var(--u)); padding: calc(9 * var(--u)) calc(22 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(14 * var(--u)); border-color: var(--tab, var(--ink)); }
+.paper #set-play::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .6em; border-radius: 50%; background: var(--tab, var(--on-ink)); box-shadow: 0 0 0 1.5px var(--on-ink); }
 .set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(330 * var(--u))), 1fr)); gap: calc(10 * var(--u)); align-items: start; }
 /* a section within a tab (Debug, first), across both columns, closed by a rule */
 .set-rule { grid-column: 1 / -1; width: 100%; margin: calc(4 * var(--u)) 0; border: 0; border-top: 1px dashed var(--ink-line); }
@@ -358,8 +360,7 @@ button.ghost { margin-top: calc(8 * var(--u)); background: transparent; color: #
 /* an inked flourish under the title (a mask, so it takes the ink colour) */
 .card.paper h2::after { content: ''; display: block; width: calc(120 * var(--u)); height: calc(10 * var(--u)); margin: calc(6 * var(--u)) auto 0; opacity: .55; background: var(--ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M4 6 Q30 1 58 5 T116 4' fill='none' stroke='%233a2c20' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='5' r='2' fill='%233a2c20'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M4 6 Q30 1 58 5 T116 4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='5' r='2' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat; }
-#screen-end.win .card.paper h2 { color: #f2c66e; text-shadow: none; }
-#screen-end:not(.win) .card.paper h2 { color: #f08a80; }
+#screen-end .card.paper h2 { color: #f08a80; }
 .card.paper .lead { color: var(--ink); opacity: .85; }
 .card.paper .setting { margin-bottom: calc(14 * var(--u)); }
 .card.paper .stats div { background: var(--page-fill); border: 1px solid var(--ink-line); border-radius: calc(8 * var(--u)) calc(11 * var(--u)) calc(9 * var(--u)) calc(12 * var(--u)); }
@@ -473,6 +474,7 @@ body.touch .help-cols .k { width: calc(72 * var(--u)); justify-content: center; 
   .set-foot button.primary, .set-foot button.ghost { padding: 8px; font-size: 13px; }
   .set-foot button.ghost { margin-top: 6px; }
   .set-head { font-size: 17px; margin-bottom: 8px; }
+  .paper #set-play { padding: 6px 16px; font-size: 13px; margin-bottom: 8px; }
   #screen-settings .setting { padding: 8px 10px; font-size: 13px; }
   #screen-settings .setting .ctl .step { width: 32px; height: 32px; }
   #screen-settings .setting .ctl b { min-width: 56px; }

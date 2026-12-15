@@ -22,6 +22,7 @@ export default {
     debugGems: { label: 'Inizia con tutte le gemme', hint: 'Inizi questo mondo con tutte le gemme che servono al suo portale.' },
     applyNext: 'Le modifiche valgono dalla prossima partita.',
     done: 'Fatto',
+    playWorld: 'Gioca questo mondo',
     reset: 'Ripristina i valori predefiniti',
     decrease: 'Diminuisci {name}',
     increase: 'Aumenta {name}',
@@ -51,15 +52,12 @@ export default {
   },
 
   end: {
-    win: 'Di nuovo a casa',
     lose: 'Ti ha preso!',
-    winText: 'Tre mondi attraversati. La via di casa si chiude alle tue spalle.',
     // the world is left out: Italian joins "in" to the name's article, and the card shows the world anyway
     loseText: '{hunter} ti ha preso.',
     again: 'Gioca ancora',
     menu: 'Menu',
     time: 'Tempo',
-    livesLeft: 'Vite rimaste',
     world: 'Mondo',
     delivered: 'Gemme consegnate',
     caught: 'Catture',

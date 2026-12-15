@@ -11,7 +11,7 @@ const hasHint = (s) => has(`${s.text}.hint`);
 const fmt = (s, v) => { const n = num(v, s.step < 1 ? 1 : 0); return s.unit ? tr(`units.${s.unit}`, { n }) : n; };
 
 export class SettingsScreen {
-  constructor({ onBack, onSound }) {
+  constructor({ onBack, onSound, onPlay }) {
     this.tab = 'general'; // 'general' or a world's index
     this.onSound = onSound || (() => {});
     this.rows = [];
@@ -30,6 +30,7 @@ export class SettingsScreen {
       this.onSound(); this.tab = b.dataset.t; this.body.scrollTop = 0; this.render();
     });
     $('set-reset').addEventListener('click', () => { this.onSound(); resetDefaults(); this.refresh(); });
+    $('set-play').addEventListener('click', () => { if (this.tab !== 'general') onPlay(+this.tab); });
     $('set-done').addEventListener('click', () => { this.onSound(); onBack(); });
   }
 
@@ -49,9 +50,10 @@ export class SettingsScreen {
   render() {
     const general = this.tab === 'general';
     this.tabs.querySelectorAll('button').forEach((b) => { const on = b.dataset.t === this.tab; b.classList.toggle('sel', on); b.setAttribute('aria-current', on); });
+    $('set-play').classList.toggle('hidden', general);
     this.general.classList.toggle('hidden', !general);
     this.head.textContent = general ? tr('settings.general') : tr(`${WORLDS[+this.tab].id}.name`);
-    this.head.style.setProperty('--tab', general ? '' : WORLDS[+this.tab].theme.css);
+    for (const el of [this.head, $('set-play')]) el.style.setProperty('--tab', general ? '' : WORLDS[+this.tab].theme.css);
     const items = general ? GENERAL : levelSettings(+this.tab);
     const flags = general ? GENERAL_DEBUG : levelDebugSettings(+this.tab);
     // the tab's debug switches, in their own section before everything else

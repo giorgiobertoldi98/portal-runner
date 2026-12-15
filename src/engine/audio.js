@@ -322,12 +322,6 @@ export class AudioEngine {
     this.noiseBurst({ type: 'lowpass', freq: 800, dur: 0.5, gain: 0.4 });
   }
 
-  win() {
-    const seq = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-    seq.forEach((f, i) => this.tone({ freq: f, type: 'triangle', dur: 1.4, gain: 0.18, when: i * 0.14, bus: this.music }));
-    [261.6, 329.6, 392].forEach((f) => this.tone({ freq: f, type: 'sine', dur: 2.6, gain: 0.1, when: 0.7, attack: 0.3 }));
-  }
-
   // onto the path not yet drawn: a rising glass arpeggio, ringing on while the menu's calm track fades in
   crossed() {
     [523.25, 659.25, 783.99, 1046.5, 1174.66].forEach((f, i) => {

@@ -619,8 +619,9 @@ export default {
   id: 'alien',
   // this world's text, per language (see i18n/CLAUDE.md)
   strings: {
-    en: { name: 'Xenoterra', tab: 'Alien', tagline: 'A ringed sky. Glowing, quiet ground.', hunter: 'The Void Jelly' },
-    it: { tab: 'Alieno' },
+    en: { name: 'Xenoterra', tab: 'Alien', tagline: 'A ringed sky. Glowing, quiet ground.', hunter: 'The Void Jelly',
+      leftBehind: 'The aliens are behind you' },
+    it: { tab: 'Alieno', leftBehind: 'Gli alieni sono alle tue spalle' },
   },
   theme,
   // the gems here: geodes, dark rock outside with a pink crystal lining seen through small holes all around

@@ -108,13 +108,15 @@ class Game {
   // ---------- UI ----------
 
   bindUI() {
-    this.settings = new SettingsScreen({ onSound: () => { this.audio.init(); this.audio.click(); }, onBack: () => this.hud.showScreen('menu') });
+    const start = (idx, solo) => { this.audio.init(); this.audio.click(); this.startGame(idx, solo); };
+    document.getElementById('btn-start').addEventListener('click', () => start(0, false));
+    // Play again: the world the run ended in, in the same kind of run (one world alone, or on through the portals)
+    const again = () => start(this.level, this.solo);
+    document.getElementById('btn-again').addEventListener('click', again);
+    document.getElementById('btn-beyond-again').addEventListener('click', again);
+    this.settings = new SettingsScreen({ onSound: () => { this.audio.init(); this.audio.click(); }, onBack: () => this.hud.showScreen('menu'),
+      onPlay: (idx) => start(idx, true) });
     document.getElementById('btn-settings').addEventListener('click', () => { this.audio.init(); this.audio.click(); this.settings.open(); this.hud.showScreen('settings'); });
-
-    const start = () => { this.audio.init(); this.audio.click(); this.startGame(); };
-    document.getElementById('btn-start').addEventListener('click', start);
-    document.getElementById('btn-again').addEventListener('click', start);
-    document.getElementById('btn-beyond-again').addEventListener('click', start);
     document.getElementById('btn-resume').addEventListener('click', () => this.resume());
     const toMenu = () => { this.briefing.dismiss(); this.putAway(); this.world?.mechanics?.reset(); this.resonance.reset(); this.hud.setDrop(false); this.hud.setAction(null); this.hud.setCall(false); this.audio.init(); this.audio.click(); this.showMenu(); this.input.releaseLock(); this.syncHolding(); };
     document.getElementById('btn-quit').addEventListener('click', toMenu);
@@ -319,7 +321,7 @@ class Game {
     const w = def.build({ quality: QUALITY });
     w.def = def;
     w.index = idx;
-    // one portal per level: it leads to the next level, or home from the last one
+    // one portal per level: it leads to the next level; the last one's leads to the path not yet drawn, in its own colours
     const last = idx === WORLDS.length - 1;
     const dest = last ? def : WORLDS[idx + 1];
     const spot = w.portalSpots[0];
@@ -379,7 +381,10 @@ class Game {
 
   // ---------- Game flow ----------
 
-  startGame() {
+  // idx: the world to begin in. solo: that world alone (from its tab in Settings), whose portal always ends the run
+  // at the path not yet drawn; otherwise the run goes on through the portals as far as the worlds are open
+  startGame(idx = 0, solo = false) {
+    this.solo = solo;
     document.body.classList.remove('at-menu');
     this.gameId++;
     reseed();   // ?seed only: every run starts from the same sequence, however long the menu was open
@@ -388,13 +393,13 @@ class Game {
     this.time = 0;
     this.delivered = 0;
     this.catches = 0;
-    this.level = 0;
+    this.level = idx;
     this.callTaught = false;
     this.toldSlowed = false;  // the first gem's toast: once per run, in the first world
     this.hud.setLives(this.lives, GAME.lives);
     this.hud.showScreen(null);
     this.input.enabled = true;
-    this.enterLevel(0, true);
+    this.enterLevel(idx, true);
   }
 
   enterLevel(idx, fromMenu = false) {
@@ -548,7 +553,7 @@ class Game {
       this.audio.stopMusic(1.5);
       this.hud.setDanger(0);
       this.hud.setDrop(false); this.hud.setAction(null);
-      setTimeout(() => this.hud.showEnd(false, tr('end.loseText', { hunter: worldText(this.world.def, 'hunter'), world: worldText(this.world.def, 'name') }), this.stats()), 700);
+      setTimeout(() => this.hud.showEnd(tr('end.loseText', { hunter: worldText(this.world.def, 'hunter'), world: worldText(this.world.def, 'name') }), this.stats()), 700);
       return;
     }
     this.state = 'transition';
@@ -565,22 +570,10 @@ class Game {
     }, 650);
   }
 
-  win() {
-    this.hud.setCall(false);
-    this.putAway();
-    this.state = 'over';
-    this.input.releaseLock();
-    this.audio.win();
-    this.audio.stopMusic(2.5);
-    this.hud.setDanger(0);
-    this.hud.setDrop(false); this.hud.setAction(null);
-    setTimeout(() => this.hud.showEnd(true, tr('end.winText'), this.stats(true)), 900);
-  }
-
-  // through the portal of the last world open so far: the way on isn't drawn yet. The run ends here, over the inside
+  // through the portal of the last world open so far (or of a world played alone): the way on isn't drawn yet. The run ends here, over the inside
   // of that portal, and the menu's calm track takes over
   beyond() {
-    const crossed = this.world.def, ahead = WORLDS.slice(this.level + 1);
+    const crossed = this.world.def, theme = this.world.portal.dest.theme;   // the portal you stepped into
     this.hud.setCall(false);
     this.putAway();
     this.state = 'over';
@@ -589,15 +582,15 @@ class Game {
     this.hud.setDrop(false); this.hud.setAction(null);
     this.audio.whoosh();
     this.audio.stopMusic(1.2);
-    this.hud.fade(true, ahead[0].theme.css);
+    this.hud.fade(true, theme.css);
     setTimeout(() => {
       this.world.mechanics?.reset();
       this.syncItems();
       this.hud.showBeyond({
         title: has(`${crossed.id}.leftBehind`) ? worldText(crossed, 'leftBehind') : tr('beyond.title'),
         stats: [[tr('end.time'), this.clockText()], [tr('end.delivered'), this.delivered], [tr('end.caught'), this.catches]],
-        art: beyondIllustration(crossed, ahead),
-        backdrop: portalBackdrop(ahead[0].theme),
+        art: beyondIllustration(crossed),
+        backdrop: portalBackdrop(theme),
       });
       this.hud.fade(false);
       this.audio.crossed();
@@ -610,10 +603,10 @@ class Game {
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  stats(win = false) {
+  stats() {
     return [
       [tr('end.time'), this.clockText()],
-      win ? [tr('end.livesLeft'), this.lives ?? tr('end.none')] : [tr('end.world'), this.world ? worldText(this.world.def, 'name') : tr('end.none')],
+      [tr('end.world'), this.world ? worldText(this.world.def, 'name') : tr('end.none')],
       [tr('end.delivered'), this.delivered],
       [tr('end.caught'), this.catches],
     ];
@@ -802,8 +795,7 @@ class Game {
     } else this.insertTimer = 0.15;
     if (portal.active && portal.contains(P)) {
       this.hud.setCall(false);
-      if (this.level === WORLDS.length - 1) { this.win(); return; }
-      if (this.level + 1 >= GAME.openWorlds) { this.beyond(); return; }
+      if (this.solo || this.level + 1 >= Math.min(GAME.openWorlds, WORLDS.length)) { this.beyond(); return; }
       this.enterLevel(this.level + 1);
       return;
     }
