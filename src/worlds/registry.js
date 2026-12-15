@@ -9,13 +9,14 @@
 //                                    //   name, its Settings tab, the arrival line, the hunter (as a sentence subject),
 //                                    //   leftBehind? (the title of the path not yet drawn after it; else a generic one)
 //   settings?: [{ id, text, unit?, min, max, step, get(), set(v), vars?() }]   // per-level settings shown in the menu (settings.js)
+//   debug?: [{ id, text, get() -> bool, set(bool) }]   // the world's own switches in its tab's Debug section (settings.js)
 //   theme: { glow, colA, colB, colC, stone, css, hum },   // used by the portal LEADING here + HUD accent
 //   gem?: { style: 'cluster' | 'geode' | 'rose', dark, col, glow, inner?, innerDark?, glowK?, mapCol? }   // this world's gems (entities/gemDesigns.js)
 //   createPortalFrame({ W, H }) -> THREE.Object3D          // frame for the portal that leads to this world
 //   build({ quality }) -> {
 //     scene, radius, heightAt(x, z), isValidSpot(x, z), colliders: [...],
 //     portalSpots: [{ x, z }, ...],   // the first spot holds this level's exit portal (your base)
-//     createMonsterBody() -> { object, animate(dt, speed, t), radius, hover },
+//     createMonsterBody?() -> { object, animate(dt, speed, t), radius, hover },   // optional: a world may have no hunter yet
 //     createMonsterBrain?() -> brain   // optional: the hunter's behaviour (default: plain chase, see hunters/chase.js)
 //     mechanics?: {                    // optional: world-specific mechanics (e.g. the glacier's snow storms)
 //       signals,                       //   read by the brain every frame

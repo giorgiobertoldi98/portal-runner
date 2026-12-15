@@ -329,10 +329,13 @@ class Game {
     w.scene.add(w.portal.group);
     w.colliders.push(...w.portal.colliders);
     w.gems = [];
-    w.monster = new Monster(w.createMonsterBody(), w.createMonsterBrain ? w.createMonsterBrain() : undefined);
-    w.monster.object.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    w.monster.object.visible = false;
-    w.scene.add(w.monster.object);
+    // a world may have no hunter yet (it is optional in the contract)
+    w.monster = w.createMonsterBody ? new Monster(w.createMonsterBody(), w.createMonsterBrain ? w.createMonsterBrain() : undefined) : null;
+    if (w.monster) {
+      w.monster.object.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      w.monster.object.visible = false;
+      w.scene.add(w.monster.object);
+    }
     this.renderer.compile(w.scene, this.camera);
     this.worlds.set(idx, w);
     return w;
@@ -409,7 +412,7 @@ class Game {
     if (!fromMenu) this.audio.whoosh();
     setTimeout(() => {
       const w = this.getWorld(idx);
-      if (this.world && this.world !== w) { this.world.monster.active = false; this.world.mechanics?.reset(); }
+      if (this.world && this.world !== w) { if (this.world.monster) this.world.monster.active = false; this.world.mechanics?.reset(); }
       this.world = w;
       this.level = idx;
       this.setupLevel(w);
@@ -475,8 +478,8 @@ class Game {
     this.respawnNote = w.mechanics?.onRespawn ? w.mechanics.onRespawn({ base: s, heading: Math.atan2(-s.x, -s.z), player: this.player.position }) : null;
     this.rig.snap(this.player);
     // the monster appears at random, but never closer than the minimum distance
-    const m = findSpot(this.rng, w, { avoid: [{ x: s.x, z: s.z, d: GAME.monsterSpawnMinDist }] });
-    w.monster.reset(m.x, m.z, w, Math.atan2(s.x - m.x, s.z - m.z), this.rng);
+    const m = w.monster && findSpot(this.rng, w, { avoid: [{ x: s.x, z: s.z, d: GAME.monsterSpawnMinDist }] });
+    if (w.monster) w.monster.reset(m.x, m.z, w, Math.atan2(s.x - m.x, s.z - m.z), this.rng);
     this.growlTimer = 2;
     this.resonance.reset();
   }
@@ -708,15 +711,15 @@ class Game {
       if (this.actionQueued) { this.actionQueued = false; if (act && w.mechanics.doAction) w.mechanics.doAction(mctx); }
       this.hud.setAction(w.mechanics.action ? w.mechanics.action() : null);
     } else this.hud.setAction(null);
-    const d = w.monster.update(dt, { player: this.player, world: w, rng: this.rng, signals: w.mechanics ? w.mechanics.signals : null, portal: { x: w.portal.position.x, z: w.portal.position.z } });
-    const danger = w.monster.danger(d);
+    const d = !w.monster ? Infinity : w.monster.update(dt, { player: this.player, world: w, rng: this.rng, signals: w.mechanics ? w.mechanics.signals : null, portal: { x: w.portal.position.x, z: w.portal.position.z } });
+    const danger = w.monster ? w.monster.danger(d) : 0;
     this.hud.setDanger(danger);
     this.growlTimer -= dt;
-    if (this.growlTimer <= 0) {
+    if (this.growlTimer <= 0 && w.monster) {
       this.audio.growl(w.audio.growl, Math.pow(clamp(1 - d / 140, 0, 1), 1.4));
       this.growlTimer = 2.5 + Math.random() * 3 + (d / 40);
     }
-    if (d < w.monster.body.radius + PLAYER.radius + 0.35) { this.caught(); return; }
+    if (w.monster && d < w.monster.body.radius + PLAYER.radius + 0.35) { this.caught(); return; }
 
     // drop (Q key or the touch button)
     if (this.dropQueued) { this.dropQueued = false; this.dropGem(); }
@@ -784,8 +787,7 @@ class Game {
         if (done) {
           portal.activate();
           // the hunter vanishes: you are free to roam until you choose to step through
-          w.monster.active = false;
-          w.monster.object.visible = false;
+          if (w.monster) { w.monster.active = false; w.monster.object.visible = false; }
           this.hud.setDanger(0);
           this.audio.activate();
           if (this.level === 0) this.hud.toast(tr('toast.portalOpen'), 3200);   // only the first world's portal says it

@@ -86,8 +86,10 @@ const flag = (key, read, write) => {
 export const GENERAL_DEBUG = [
   { id: 'items', text: 'settings.debugItems', ...flag('pr-debug', () => DEBUG.items, (on) => { DEBUG.items = on; }) },
 ];
+// a world can add its own switches (`debug` in its module: { id, text, get, set }), remembered here like the rest
 const levelDebug = WORLDS.map((def) => [
   { id: 'gems', text: 'settings.debugGems', ...flag(`pr-debug-gems.${def.id}`, () => !!DEBUG.gems[def.id], (on) => { DEBUG.gems[def.id] = on; }) },
+  ...(def.debug || []).map((s) => ({ id: s.id, text: s.text, ...flag(`pr-debug-${def.id}.${s.id}`, s.get, s.set) })),
 ]);
 export const levelDebugSettings = (index) => levelDebug[index];
 
