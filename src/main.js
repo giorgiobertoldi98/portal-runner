@@ -108,14 +108,15 @@ class Game {
   // ---------- UI ----------
 
   bindUI() {
+    const start = (idx, solo) => { this.audio.init(); this.audio.click(); this.startGame(idx, solo); };
+    document.getElementById('btn-start').addEventListener('click', () => start(0, false));
+    // Play again: the world the run ended in, in the same kind of run (one world alone, or on through the portals)
+    const again = () => start(this.level, this.solo);
+    document.getElementById('btn-again').addEventListener('click', again);
+    document.getElementById('btn-beyond-again').addEventListener('click', again);
     this.settings = new SettingsScreen({ onSound: () => { this.audio.init(); this.audio.click(); }, onBack: () => this.hud.showScreen('menu'),
-      onPlay: (idx) => { this.audio.init(); this.audio.click(); this.startGame(idx); } });
+      onPlay: (idx) => start(idx, true) });
     document.getElementById('btn-settings').addEventListener('click', () => { this.audio.init(); this.audio.click(); this.settings.open(); this.hud.showScreen('settings'); });
-
-    const start = () => { this.audio.init(); this.audio.click(); this.startGame(); };
-    document.getElementById('btn-start').addEventListener('click', start);
-    document.getElementById('btn-again').addEventListener('click', start);
-    document.getElementById('btn-beyond-again').addEventListener('click', start);
     document.getElementById('btn-resume').addEventListener('click', () => this.resume());
     const toMenu = () => { this.briefing.dismiss(); this.putAway(); this.world?.mechanics?.reset(); this.resonance.reset(); this.hud.setDrop(false); this.hud.setAction(null); this.hud.setCall(false); this.audio.init(); this.audio.click(); this.showMenu(); this.input.releaseLock(); this.syncHolding(); };
     document.getElementById('btn-quit').addEventListener('click', toMenu);
@@ -380,8 +381,10 @@ class Game {
 
   // ---------- Game flow ----------
 
-  // idx: the world to begin in (a world's tab in Settings starts there; the menu starts from the first)
-  startGame(idx = 0) {
+  // idx: the world to begin in. solo: that world alone (from its tab in Settings), whose portal always ends the run
+  // at the path not yet drawn; otherwise the run goes on through the portals as far as the worlds are open
+  startGame(idx = 0, solo = false) {
+    this.solo = solo;
     document.body.classList.remove('at-menu');
     this.gameId++;
     reseed();   // ?seed only: every run starts from the same sequence, however long the menu was open
@@ -582,7 +585,7 @@ class Game {
   // through the portal of the last world open so far: the way on isn't drawn yet. The run ends here, over the inside
   // of that portal, and the menu's calm track takes over
   beyond() {
-    const crossed = this.world.def, ahead = WORLDS.slice(this.level + 1);
+    const crossed = this.world.def, theme = this.world.portal.dest.theme;   // the portal you stepped into
     this.hud.setCall(false);
     this.putAway();
     this.state = 'over';
@@ -591,15 +594,15 @@ class Game {
     this.hud.setDrop(false); this.hud.setAction(null);
     this.audio.whoosh();
     this.audio.stopMusic(1.2);
-    this.hud.fade(true, ahead[0].theme.css);
+    this.hud.fade(true, theme.css);
     setTimeout(() => {
       this.world.mechanics?.reset();
       this.syncItems();
       this.hud.showBeyond({
         title: has(`${crossed.id}.leftBehind`) ? worldText(crossed, 'leftBehind') : tr('beyond.title'),
         stats: [[tr('end.time'), this.clockText()], [tr('end.delivered'), this.delivered], [tr('end.caught'), this.catches]],
-        art: beyondIllustration(crossed, ahead),
-        backdrop: portalBackdrop(ahead[0].theme),
+        art: beyondIllustration(crossed),
+        backdrop: portalBackdrop(theme),
       });
       this.hud.fade(false);
       this.audio.crossed();
@@ -804,8 +807,8 @@ class Game {
     } else this.insertTimer = 0.15;
     if (portal.active && portal.contains(P)) {
       this.hud.setCall(false);
-      if (this.level === WORLDS.length - 1) { this.win(); return; }
-      if (this.level + 1 >= GAME.openWorlds) { this.beyond(); return; }
+      if (this.level === WORLDS.length - 1 && !this.solo) { this.win(); return; }
+      if (this.solo || this.level + 1 >= GAME.openWorlds) { this.beyond(); return; }
       this.enterLevel(this.level + 1);
       return;
     }
