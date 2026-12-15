@@ -14,7 +14,8 @@ export const LANGUAGES = {
   en: { name: 'English', strings: en },
   it: { name: 'Italiano', strings: it },
 };
-const FALLBACK = 'en';
+const FALLBACK = 'en';    // where a missing string is looked up: English is complete
+const DEFAULT = 'it';     // the language the game starts in until the player picks one in Settings
 const STORE_KEY = 'pr-lang';
 // ?lang=pseudo: every string accented, bracketed and ~35% longer, to spot hard-coded text and test room for
 // longer languages. A testing aid only: never offered in Settings.
@@ -26,11 +27,7 @@ function pickLanguage() {
   const asked = new URLSearchParams(location.search).get('lang');
   if (asked === PSEUDO || LANGUAGES[asked]) return asked;
   try { const saved = localStorage.getItem(STORE_KEY); if (LANGUAGES[saved]) return saved; } catch (_) {}
-  for (const l of navigator.languages || [navigator.language]) {
-    const base = String(l || '').toLowerCase().split('-')[0];
-    if (LANGUAGES[base]) return base;
-  }
-  return FALLBACK;
+  return DEFAULT;
 }
 
 export const lang = pickLanguage();
