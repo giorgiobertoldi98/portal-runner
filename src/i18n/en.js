@@ -19,6 +19,7 @@ export default {
     debugGems: { label: 'Start with all gems', hint: 'Start this world carrying every gem its portal needs.' },
     applyNext: 'Changes apply from the next run.',
     done: 'Done',
+    playWorld: 'Play this world',
     reset: 'Reset to defaults',
     decrease: 'Decrease {name}',
     increase: 'Increase {name}',

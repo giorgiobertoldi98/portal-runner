@@ -331,6 +331,9 @@ button.ghost { margin-top: calc(8 * var(--u)); background: transparent; color: #
   scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent; }
 .set-head { margin: 0 0 calc(12 * var(--u)); font: 700 clamp(calc(18 * var(--u)), 2.4vw, calc(24 * var(--u))) Cinzel, serif; letter-spacing: .04em; color: var(--ink);
   padding-bottom: calc(6 * var(--u)); border-bottom: 1.5px solid color-mix(in srgb, var(--tab, var(--ink)) 60%, transparent); }
+/* start the run in this tab's world: sits between the title and the settings */
+.paper #set-play { width: auto; margin: 0 0 calc(12 * var(--u)); padding: calc(9 * var(--u)) calc(22 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(14 * var(--u)); border-color: var(--tab, var(--ink)); }
+.paper #set-play::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .6em; border-radius: 50%; background: var(--tab, var(--on-ink)); box-shadow: 0 0 0 1.5px var(--on-ink); }
 .set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(330 * var(--u))), 1fr)); gap: calc(10 * var(--u)); align-items: start; }
 /* a section within a tab (Debug, first), across both columns, closed by a rule */
 .set-rule { grid-column: 1 / -1; width: 100%; margin: calc(4 * var(--u)) 0; border: 0; border-top: 1px dashed var(--ink-line); }
@@ -473,6 +476,7 @@ body.touch .help-cols .k { width: calc(72 * var(--u)); justify-content: center; 
   .set-foot button.primary, .set-foot button.ghost { padding: 8px; font-size: 13px; }
   .set-foot button.ghost { margin-top: 6px; }
   .set-head { font-size: 17px; margin-bottom: 8px; }
+  .paper #set-play { padding: 6px 16px; font-size: 13px; margin-bottom: 8px; }
   #screen-settings .setting { padding: 8px 10px; font-size: 13px; }
   #screen-settings .setting .ctl .step { width: 32px; height: 32px; }
   #screen-settings .setting .ctl b { min-width: 56px; }

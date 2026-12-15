@@ -108,7 +108,8 @@ class Game {
   // ---------- UI ----------
 
   bindUI() {
-    this.settings = new SettingsScreen({ onSound: () => { this.audio.init(); this.audio.click(); }, onBack: () => this.hud.showScreen('menu') });
+    this.settings = new SettingsScreen({ onSound: () => { this.audio.init(); this.audio.click(); }, onBack: () => this.hud.showScreen('menu'),
+      onPlay: (idx) => { this.audio.init(); this.audio.click(); this.startGame(idx); } });
     document.getElementById('btn-settings').addEventListener('click', () => { this.audio.init(); this.audio.click(); this.settings.open(); this.hud.showScreen('settings'); });
 
     const start = () => { this.audio.init(); this.audio.click(); this.startGame(); };
@@ -379,7 +380,8 @@ class Game {
 
   // ---------- Game flow ----------
 
-  startGame() {
+  // idx: the world to begin in (a world's tab in Settings starts there; the menu starts from the first)
+  startGame(idx = 0) {
     document.body.classList.remove('at-menu');
     this.gameId++;
     reseed();   // ?seed only: every run starts from the same sequence, however long the menu was open
@@ -388,13 +390,13 @@ class Game {
     this.time = 0;
     this.delivered = 0;
     this.catches = 0;
-    this.level = 0;
+    this.level = idx;
     this.callTaught = false;
     this.toldSlowed = false;  // the first gem's toast: once per run, in the first world
     this.hud.setLives(this.lives, GAME.lives);
     this.hud.showScreen(null);
     this.input.enabled = true;
-    this.enterLevel(0, true);
+    this.enterLevel(idx, true);
   }
 
   enterLevel(idx, fromMenu = false) {

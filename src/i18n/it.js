@@ -22,6 +22,7 @@ export default {
     debugGems: { label: 'Inizia con tutte le gemme', hint: 'Inizi questo mondo con tutte le gemme che servono al suo portale.' },
     applyNext: 'Le modifiche valgono dalla prossima partita.',
     done: 'Fatto',
+    playWorld: 'Gioca questo mondo',
     reset: 'Ripristina i valori predefiniti',
     decrease: 'Diminuisci {name}',
     increase: 'Aumenta {name}',
