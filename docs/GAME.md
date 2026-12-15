@@ -40,7 +40,7 @@ General principles that guide every design decision. New ones are added here as 
 
 ## Structure
 - The game is a sequence of themed worlds. World order: **Glacier → Alien → Desert**.
-- Only the first world is open for now: stepping through its portal leads to the path not yet drawn (see below), which ends the run. The menu still shows every world's portal.
+- There is no win: the run ends either when you're caught with no lives left or at the path not yet drawn (see below), beyond the last open world, since more worlds will be added. Only the first world is open for now: stepping through its portal leads to the path not yet drawn. The menu still shows every world's portal.
 - Each world can bring its own hunter behaviour, its own mechanics (e.g. the Glacier's snow storms and ice hole) and its own settings. A world without its own hunter behaviour gets the plain chase.
 - Default rules: 3 lives; 3 gems needed in each of the three worlds. Each world holds exactly the number of gems it needs: no spares. All values in this document are defaults and can be changed in Settings.
 
@@ -75,8 +75,8 @@ General principles that guide every design decision. New ones are added here as 
 - Standing still (letting go of the joystick, or no movement key held) is what sends the Resonance Call in worlds that allow it.
 
 ## HUD and camera
-- **Pause, controls and end screens** are paper cards in the menu's drawn style (pale ink on the dusk paper, an inked flourish under the title), held up over the dimmed world like the note, always straight (never tilted). The end title is warm gold for a win and soft red for a loss. On a phone held sideways the end card goes wide and short: the stats in one row, the buttons side by side; the pause card keeps its buttons stacked, as on PC.
-- The HUD, the arrival banner and the end screen name the world only (e.g. "The Frozen Peaks"). The end screen shows time, gems delivered and catches, plus the world you were caught in (on a loss) or the lives left (on a win).
+- **Pause, controls and end screens** are paper cards in the menu's drawn style (pale ink on the dusk paper, an inked flourish under the title), held up over the dimmed world like the note, always straight (never tilted). The end title is soft red. On a phone held sideways the end card goes wide and short: the stats in one row, the buttons side by side; the pause card keeps its buttons stacked, as on PC.
+- The HUD, the arrival banner and the end screen name the world only (e.g. "The Frozen Peaks"). The end screen (caught with no lives left) shows time, gems delivered and catches, plus the world you were caught in.
 - **Play again** (on the end screen and the path not yet drawn) starts a new run in the world the last one ended in, the same kind of run: a world played alone stays alone; a run begun from the menu goes on through the portals from there. Only **Begin the expedition** starts from the first world.
 - **Top left**: the system buttons, in this order: pause, sound and controls (a "?"), on PC and touch alike. They are not game tools. Sound and controls are also on the pause card, as two small round buttons under Resume and Quit to menu: on PC the mouse is busy looking around during a run, and it's free once the game is paused (Esc).
 - **Top right**: your lives (hearts), then, in the corner, one compact chip, the same design on every screen: the world name, then the gem icon (a snapshot of that world's own gem in its revealed colours, with a soft glow) with "0 / 3 in the portal" (the label always stays, so it is clear the count is gems already inserted). The gems you carry are counted only on Drop gem. The portal opening is shown by the chip's glowing border (in the first world also by a toast; see Toasts). The hearts sit just left of the chip, outside it, aligned with its top. On a narrow screen the world's name shortens before the chip reaches the system buttons.

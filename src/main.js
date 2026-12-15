@@ -321,7 +321,7 @@ class Game {
     const w = def.build({ quality: QUALITY });
     w.def = def;
     w.index = idx;
-    // one portal per level: it leads to the next level, or home from the last one
+    // one portal per level: it leads to the next level; the last one's leads to the path not yet drawn, in its own colours
     const last = idx === WORLDS.length - 1;
     const dest = last ? def : WORLDS[idx + 1];
     const spot = w.portalSpots[0];
@@ -553,7 +553,7 @@ class Game {
       this.audio.stopMusic(1.5);
       this.hud.setDanger(0);
       this.hud.setDrop(false); this.hud.setAction(null);
-      setTimeout(() => this.hud.showEnd(false, tr('end.loseText', { hunter: worldText(this.world.def, 'hunter'), world: worldText(this.world.def, 'name') }), this.stats()), 700);
+      setTimeout(() => this.hud.showEnd(tr('end.loseText', { hunter: worldText(this.world.def, 'hunter'), world: worldText(this.world.def, 'name') }), this.stats()), 700);
       return;
     }
     this.state = 'transition';
@@ -570,19 +570,7 @@ class Game {
     }, 650);
   }
 
-  win() {
-    this.hud.setCall(false);
-    this.putAway();
-    this.state = 'over';
-    this.input.releaseLock();
-    this.audio.win();
-    this.audio.stopMusic(2.5);
-    this.hud.setDanger(0);
-    this.hud.setDrop(false); this.hud.setAction(null);
-    setTimeout(() => this.hud.showEnd(true, tr('end.winText'), this.stats(true)), 900);
-  }
-
-  // through the portal of the last world open so far: the way on isn't drawn yet. The run ends here, over the inside
+  // through the portal of the last world open so far (or of a world played alone): the way on isn't drawn yet. The run ends here, over the inside
   // of that portal, and the menu's calm track takes over
   beyond() {
     const crossed = this.world.def, theme = this.world.portal.dest.theme;   // the portal you stepped into
@@ -615,10 +603,10 @@ class Game {
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  stats(win = false) {
+  stats() {
     return [
       [tr('end.time'), this.clockText()],
-      win ? [tr('end.livesLeft'), this.lives ?? tr('end.none')] : [tr('end.world'), this.world ? worldText(this.world.def, 'name') : tr('end.none')],
+      [tr('end.world'), this.world ? worldText(this.world.def, 'name') : tr('end.none')],
       [tr('end.delivered'), this.delivered],
       [tr('end.caught'), this.catches],
     ];
@@ -807,8 +795,7 @@ class Game {
     } else this.insertTimer = 0.15;
     if (portal.active && portal.contains(P)) {
       this.hud.setCall(false);
-      if (this.level === WORLDS.length - 1 && !this.solo) { this.win(); return; }
-      if (this.solo || this.level + 1 >= GAME.openWorlds) { this.beyond(); return; }
+      if (this.solo || this.level + 1 >= Math.min(GAME.openWorlds, WORLDS.length)) { this.beyond(); return; }
       this.enterLevel(this.level + 1);
       return;
     }

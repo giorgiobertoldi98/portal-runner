@@ -51,14 +51,11 @@ export default {
   },
 
   end: {
-    win: 'You made it home',
     lose: 'Caught',
-    winText: 'Three worlds crossed. The way home closes behind you.',
     loseText: '{hunter} got you in {world}.',
     again: 'Play again',
     menu: 'Menu',
     time: 'Time',
-    livesLeft: 'Lives left',
     world: 'World',
     delivered: 'Gems delivered',
     caught: 'Caught',
