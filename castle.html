@@ -7,10 +7,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=Caveat:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css">
 <style>
   :root { --accent: #ffb05a; }
-  body { background: #1c1018; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1018; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #game { position: fixed; inset: 0; display: block; }
+  /* the game's two touch pads */
+  #joystick, #lookpad { display: none; position: fixed; z-index: 4; width: 112px; height: 112px; margin: -56px 0 0 -56px; top: calc(100% - 76px); border-radius: 50%; pointer-events: none; }
+  .touch #joystick, .touch #lookpad { display: block; }
+  #joystick { left: calc(80px + env(safe-area-inset-left)); border: 2px solid rgba(255, 255, 255, .55); background: radial-gradient(circle, rgba(255, 255, 255, .06), rgba(28, 16, 24, .4) 70%); }
+  #lookpad { left: calc(100% - 80px - env(safe-area-inset-right)); border: 2px dashed rgba(255, 255, 255, .45); background: rgba(28, 16, 24, .25); }
+  #lookpad.active { border-color: var(--accent); }
+  #joystick svg, #lookpad svg { position: absolute; inset: 10px; fill: rgba(255, 255, 255, .55); }
+  #joy-knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, rgba(255, 255, 255, .75)); transform: translate(-50%, -50%); }
   #hud { opacity: 0; transition: opacity .6s; }
   .inside #hud { opacity: 1; }
   #enter { position: fixed; inset: 0; z-index: 20; border: 0; cursor: pointer; color: #f3e4cf; text-align: center; display: grid; place-content: center; gap: 14px; background: radial-gradient(circle, rgba(28, 14, 24, .35), rgba(28, 14, 24, .88)); transition: opacity .8s; opacity: 0; }
