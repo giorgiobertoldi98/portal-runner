@@ -223,6 +223,8 @@ Why these values:
 - Leaving the circle ends the storm, and so does going down into the ice hole. The device stays where it is: walking back into its trigger radius starts a new storm. Between shifts you can learn where devices are; taking the map and each delivery reshuffle them.
 
 ## The Castle
+- **The player knows it only as "The Quiet House"** (Italian: "La Casa Quieta"), in Settings too: no name, text or colour outside it may say castle or vampires. "Castle" is our own name for it.
+
 The home of a family of vampires: mum, dad, grandpa and two boys. You are always inside it, and never see it from outside.
 - **Two states**: the family **asleep** (warm, comforting, the traces of a simple life) and the family **awake** (more sinister, through different light and small, sensible changes to things, paintings and sounds). They are very distinct without being exaggerated. Only the first exists so far.
 - **The Resonance Call is silent**: standing still never sends a ring or a trail.

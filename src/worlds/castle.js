@@ -1,4 +1,4 @@
-// The Castle — the home of a family of vampires, seen only from inside, while they sleep: an evening that never ends,
+// The Quiet House (the castle, to us: its name mustn't give it away) — the home of a family of vampires, seen only from inside, while they sleep: an evening that never ends,
 // firelight and drawn curtains. So far it is one room, the parlour, with no portal, gems or family awake yet.
 // Its rooms are built in castle/.
 import * as THREE from 'three';
@@ -42,8 +42,8 @@ export default {
   id: 'castle',
   // this world's text, per language (see i18n/CLAUDE.md)
   strings: {
-    en: { name: 'The Castle', tab: 'Castle', tagline: 'Embers, velvet, hushed rooms.', leftBehind: 'The Castle is behind you' },
-    it: { name: 'Il Castello', tab: 'Castello', tagline: 'Braci, velluto, stanze in silenzio.', leftBehind: 'Il Castello è alle tue spalle' },
+    en: { name: 'The Quiet House', tab: 'Quiet House', tagline: 'Embers, velvet, hushed rooms.', leftBehind: 'The Quiet House is behind you' },
+    it: { name: 'La Casa Quieta', tab: 'Casa Quieta', tagline: 'Braci, velluto, stanze in silenzio.', leftBehind: 'La Casa Quieta è alle tue spalle' },
   },
   theme,
   // indoors everything is closer: a calmer pace and a nearer camera. No gems yet
