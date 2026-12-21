@@ -18,8 +18,7 @@ export const PORTAL = {
 
 export const GEMS = {
   pickupRadius: 1.9,
-  portalClearances: [50, 50, 50], // per level: gems are hidden at least this far beyond the portal's safe zone edge (soft: the best spot is used if none fits)
-  extraPerLevel: 0,    // gems in each level on top of the quota (0 = exactly the gems needed)
+  extraPerLevel: 0,    // gems in each world on top of the ones it needs (0 = exactly the gems needed)
   humRadius: 14,        // a dark gem starts humming (and faintly glimmering) inside this distance once you have a way to find gems (the Resonance Call, or a world's map)…
   humRadiusBlind: 4,    // …and only this close before that (e.g. the Glacier before you find the explorers' map), so gems aren't found by stumbling around
   slowPerGem: 0.15,     // each carried gem removes 15% of your speed… (editable: Speed lost per gem)
@@ -47,11 +46,19 @@ export const AUDIO = {
 
 // Game rules.
 export const GAME = {
-  quotas: [3, 3, 3],        // gems to bring to the portal in each level
   openWorlds: 1,            // worlds open so far: the last one's portal leads to the path not yet drawn
   lives: 3,
   monsterSpawnMinDist: 90,  // metres from the player
   monsterPrediction: 0.35,  // 0 = hunters aim where you are, 1 = where you're going
+};
+
+// What every world sets for itself. These are the shared defaults: a world's module overrides what differs there with
+// its own `tuning`, and Settings shows each of them in that world's tab. Read them as `def.tuning`.
+export const WORLD = {
+  gems: 3,                  // gems to bring to the portal (0 = this world has none yet)
+  gemClearance: 50,         // metres: gems are hidden at least this far beyond the edge of the portal's safe zone (soft: the best spot is used if none fits)
+  pace: 1,                  // how fast everyone moves there, you and the hunter alike, as a share of V (indoors: calmer)
+  camera: 7.5,              // metres: how far behind you the camera follows
 };
 
 // Hunter speeds, as fractions of your running speed (PLAYER.runSpeed). Fixed per state, never growing over time.

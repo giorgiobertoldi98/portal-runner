@@ -139,7 +139,8 @@ export class AudioEngine {
   setAmbient(def, music = null) {
     if (!this.ctx) { this.pendingAmbient = [def, music]; return; }
     const ctx = this.ctx, now = ctx.currentTime;
-    if (this.ambient && this.ambient.def === def) { if (music) this.soundtrack.play(music); return; } // already playing
+    if (music) this.soundtrack.play(music); else this.soundtrack.stop();   // a world may have no music of its own
+    if (this.ambient && this.ambient.def === def) return; // already playing
     if (this.ambient) {
       const old = this.ambient;
       old.out.gain.setTargetAtTime(0, now, 0.4);
@@ -151,7 +152,6 @@ export class AudioEngine {
     this.buildLayers(def.layers, out, nodes);
     out.gain.setTargetAtTime(1, now + 0.3, 0.8);
     this.ambient = { def, out, nodes };
-    if (music) this.soundtrack.play(music);
   }
 
   // Sound layers described as data (same format as world ambients) -> nodes feeding `out`.

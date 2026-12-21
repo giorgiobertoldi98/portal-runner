@@ -127,11 +127,12 @@ export function menuIllustration(worlds) {
     prev = to;
   }
   // drifting gems, one design per world in turn, away from the portals
+  const withGems = worlds.filter((w) => w.gem);
   const gemSpots = [[80, 330, 1.25], [535, 440, 1.1], [150, 560, 1.35], [560, 170, 0.9], [395, 40, 0.75], [60, 120, 0.95], [470, 590, 1]];
   const gems = gemSpots.map(([gx, gy, k], n) => {
-    const w = worlds[n % worlds.length], d = 6 + rng() * 4;
+    const w = withGems[n % withGems.length], d = 6 + rng() * 4;
     return `<g transform="translate(${gx} ${gy}) scale(${k})"><g class="drift" style="animation-duration:${f(d)}s;animation-delay:-${f(rng() * d)}s">
-      ${gem(w.gem || {}, rng)}<g transform="translate(8 -12)"><g class="glint" style="animation-delay:-${f(rng() * 9)}s">${glint(wash(w.gem?.glow ?? w.theme.glow, 0.1))}</g></g></g></g>`;
+      ${gem(w.gem, rng)}<g transform="translate(8 -12)"><g class="glint" style="animation-delay:-${f(rng() * 9)}s">${glint(wash(w.gem.glow, 0.1))}</g></g></g></g>`;
   }).join('');
 
   // the farthest portal is drawn first, so nearer ones overlap it

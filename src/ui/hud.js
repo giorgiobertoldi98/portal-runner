@@ -47,6 +47,7 @@ export class HUD {
     // how many you carry shows only on Drop gem
     this.el.dropN.textContent = carrying ? String(carrying) : '';
     this.el.hud.classList.toggle('portal-open', open);
+    this.el.hud.classList.toggle('no-gems', !quota);   // a world without gems: the chip is just its name
   }
 
   // radius in metres, k = 0..1 of max; found = gems inside the ring
