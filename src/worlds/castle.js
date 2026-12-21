@@ -42,8 +42,8 @@ export default {
   id: 'castle',
   // this world's text, per language (see i18n/CLAUDE.md)
   strings: {
-    en: { name: 'The Quiet House', tab: 'Quiet House', tagline: 'Embers, velvet, hushed rooms.', leftBehind: 'The Quiet House is behind you' },
-    it: { name: 'La Casa Quieta', tab: 'Casa Quieta', tagline: 'Braci, velluto, stanze in silenzio.', leftBehind: 'La Casa Quieta è alle tue spalle' },
+    en: { name: 'The Quiet House', tab: 'Quiet House', tagline: 'Embers, velvet, old wood.', leftBehind: 'The Quiet House is behind you' },
+    it: { name: 'La Casa Quieta', tab: 'Casa Quieta', tagline: 'Braci, velluto, legno antico.', leftBehind: 'La Casa Quieta è alle tue spalle' },
   },
   theme,
   // indoors everything is closer: a calmer pace and a nearer camera. No gems yet
