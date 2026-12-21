@@ -20,6 +20,7 @@ export class HUD {
       items: $('items'), itemLabel: $('item-label'), itemName: $('item-name'),
       mapBtn: $('btn-map'), noteBtn: $('btn-note'), endTitle: $('end-title'), endText: $('end-text'), endStats: $('end-stats'), joystick: $('joystick'),
     };
+    this.test = $('btn-test');
     this.itemBtns = { note: this.el.noteBtn, map: this.el.mapBtn };   // item id -> its button
     this.bannerTimer = null;
     this.toastTimer = null;   // set while a toast shows, fades or waits out the gap after it
@@ -112,6 +113,17 @@ export class HUD {
     // taking an item shows that item's own icon, copied from its button so the two can never differ
     const item = this.itemBtns[a.icon];
     this.el.actIcon.innerHTML = item ? item.querySelector('svg').outerHTML : ICONS[a.icon] || ICONS.hand;
+  }
+
+  // a world's test button: { id, label, waiting }, or nothing
+  setTest(b) {
+    const id = b?.id ?? null;
+    if (this.testId === id) return;
+    this.testId = id;
+    this.test.classList.toggle('hidden', !b);
+    if (!b) return;
+    this.test.firstElementChild.textContent = b.label;
+    this.test.classList.toggle('waiting', b.waiting);
   }
 
   setDrop(on) {

@@ -140,6 +140,9 @@ class Game {
     const muteBtns = document.querySelectorAll('.btn-mute');
     const toggleMute = () => { this.audio.init(); this.audio.setMuted(!this.audio.muted); muteBtns.forEach((b) => b.classList.toggle('muted', this.audio.muted)); };
     muteBtns.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); }));
+    // a world's test button (only where its mechanics have one)
+    const tryOut = () => { if (this.state === 'playing' && !this.heldItem()) this.world.mechanics?.doTest?.(); };
+    document.getElementById('btn-test').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tryOut(); });
     addEventListener('keydown', (e) => {
       const live = this.state === 'playing' || this.state === 'frozen';
       // Space: put away what you hold up; else use the action within reach (take the note / map); else hold up the selected item
@@ -166,6 +169,7 @@ class Game {
       if (e.code === 'Escape' && this.state === 'menu' && !document.getElementById('screen-settings').classList.contains('hidden')) this.hud.showScreen('menu');
       if (e.code === 'Escape' && this.state === 'menu' && this.hud.showing('help')) this.closeHelp();
       if (e.code === 'KeyM') toggleMute();
+      if (e.code === 'KeyT' && !e.repeat) tryOut();
       if ((e.code === 'KeyQ' || e.code === 'KeyG') && this.state === 'playing' && !this.heldItem()) this.dropQueued = true;   // not while an item is held up: the game's controls are off
     });
     // tapping or clicking an item holds it up straight away (and selects it)
@@ -724,6 +728,7 @@ class Game {
       if (this.actionQueued) { this.actionQueued = false; if (act && w.mechanics.doAction) w.mechanics.doAction(mctx); }
       this.hud.setAction(w.mechanics.action ? w.mechanics.action() : null);
     } else this.hud.setAction(null);
+    this.hud.setTest(w.mechanics?.test?.());
     let d = Infinity, danger = 0;   // how far the hunter is, and how strongly its cues warn you; without one, never near
     if (w.monster) {
       d = w.monster.update(dt, { player: this.player, world: w, rng: this.rng, signals: w.mechanics ? w.mechanics.signals : null, portal: w.portalAt });

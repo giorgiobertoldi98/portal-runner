@@ -31,6 +31,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #05060c; col
 #hud.portal-open .world-chip { border-color: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
 /* top left: the system buttons (pause, sound, controls) */
 .hud-sys { position: absolute; top: max(calc(14 * var(--u)), env(safe-area-inset-top)); left: calc(calc(14 * var(--u)) + env(safe-area-inset-left)); display: flex; align-items: center; gap: calc(8 * var(--u)); }
+/* a world's test button (the mechanics' test hook): a small pill just under them, ringed while its change is on the way */
+#btn-test { position: absolute; top: calc(100% + 8 * var(--u)); left: 0; pointer-events: auto; display: flex; align-items: center; gap: calc(8 * var(--u)); min-height: calc(34 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(12 * var(--u)); border: 1px dashed var(--line); background: var(--panel); color: #fff; font: 600 calc(12 * var(--u)) Inter, sans-serif; white-space: nowrap; cursor: pointer; touch-action: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#btn-test.waiting { border-color: var(--accent); }
+#btn-test kbd { font: 700 calc(10 * var(--u)) Inter, sans-serif; padding: 2px calc(6 * var(--u)); border-radius: calc(5 * var(--u)); background: rgba(255, 255, 255, .15); }
+body.touch #btn-test kbd { display: none; }
 #lives { display: flex; gap: calc(3 * var(--u)); flex: none; padding-top: calc(4 * var(--u)); }
 .heart svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); fill: #ff4d6d; filter: drop-shadow(0 0 4px rgba(255, 77, 109, .7)); }
 .heart.lost svg { fill: rgba(255, 255, 255, .18); filter: none; }

@@ -1,4 +1,5 @@
-// The family parlour, while the family sleeps: a long, quiet evening kept indoors behind drawn curtains.
+// The family parlour: a long, quiet evening kept indoors behind drawn curtains. It is built as it is while they sleep;
+// what changes when they wake is said beside each thing (mood.js).
 // x runs west (-) to east (+), z north (-, the hearth) to south (+, the door). Floor at y = 0.
 import * as THREE from 'three';
 import { mulberry32 } from '../../engine/noise.js';
@@ -14,7 +15,7 @@ const TEAL = 0x3d7470, WINE = 0x7c3a42, OCHRE = 0xc98f3c, PLUM = 0x5a3a56;
 const FIRE = 34;   // the hearth's strength; everything else is set against it
 const glowMat = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
 
-export function buildParlour({ shadowMap = 1024 } = {}) {
+export function buildParlour({ mood, shadowMap = 1024 }) {
   const rng = mulberry32(77), group = new THREE.Group(), kit = new Kit(rng);
   const colliders = [], animated = [];
   const solid = (x, z, hx, hz) => colliders.push({ type: 'box', x, z, hx, hz });
@@ -88,8 +89,9 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   for (const s of [-1, 1]) { kit.box(0.06, 0.5, 0.06, s * 0.6, 0.3, FZ - 0.16, 0x2b2526); kit.ball(0.07, s * 0.6, 0.6, FZ - 0.16, GOLD); }
   for (const [x, y, z, ry, l] of [[0, 0.17, -0.55, 0.06, 1.35], [0.08, 0.17, -0.32, -0.08, 1.25], [-0.04, 0.38, -0.44, 0.24, 1.15]]) kit.rod(0.12, 0.11, l, x, y, FZ + z, 0x3a211a, { rz: Math.PI / 2, ry });
   const flameGeo = new THREE.ConeGeometry(0.15, 1, 5); flameGeo.translate(0, 0.5, 0);
-  const flames = [];
-  for (const [mat, n, h, w] of [[glowMat(0xe2551c), 7, 0.72, 1.25], [glowMat(0xff9a2e), 6, 0.52, 0.95], [glowMat(0xffdf86), 4, 0.33, 0.7]]) for (let i = 0; i < n; i++) {
+  const flames = [], flameMats = [glowMat(0xe2551c), glowMat(0xff9a2e), glowMat(0xffdf86)];
+  [0xb02414, 0xdc5a1c, 0xf0a040].forEach((c, i) => mood.tint(flameMats[i].color, c));
+  for (const [mat, n, h, w] of [[flameMats[0], 7, 0.72, 1.25], [flameMats[1], 6, 0.52, 0.95], [flameMats[2], 4, 0.33, 0.7]]) for (let i = 0; i < n; i++) {
     const f = add(new THREE.Mesh(flameGeo, mat));
     f.position.set((i / (n - 1) - 0.5) * 1.0 * w + (rng() - 0.5) * 0.1, 0.24, FZ - 0.42 + (rng() - 0.5) * 0.2 + (0.72 - h) * 0.35);
     flames.push({ f, h: h * (1.15 - Math.abs(f.position.x) * 0.9), w: 0.7 + rng() * 0.5, p: rng() * 9 });
@@ -105,13 +107,15 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   add(new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xffb14a, size: 0.05, map: softTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))).frustumCulled = false;
 
   const fire = add(new THREE.PointLight(0xffa15e, FIRE, 18, 1.15));
+  mood.tint(fire.color, 0xff8a4c); mood.tint(fireHalo.material.color, 0xe04416);
   fire.position.set(0, 1.05, FZ + 0.85); fire.castShadow = true; fire.shadow.mapSize.set(shadowMap, shadowMap);
   fire.shadow.bias = -0.004; fire.shadow.normalBias = 0.04; fire.shadow.radius = 5; fire.shadow.camera.near = 0.15;
   animated.push((dt, t) => {
     const k = 1 + Math.sin(t * 7.3) * 0.045 + Math.sin(t * 12.7 + 1) * 0.035 + Math.sin(t * 3.1) * 0.05;
-    fire.intensity = FIRE * k; fireHalo.material.opacity = 0.34 * k;
+    fire.intensity = mood.light(FIRE, FIRE * 0.6) * k; fireHalo.material.opacity = mood.light(0.34, 0.3) * k;
+    const low = mood.mix(1, 0.72);
     fire.position.x = Math.sin(t * 5.1) * 0.035;
-    for (const { f, h, w, p } of flames) { f.scale.set(w, h * (0.85 + Math.sin(t * 8 + p) * 0.16 + Math.sin(t * 13 + p * 3) * 0.1), w); f.rotation.set(Math.sin(t * 4 + p) * 0.08, t * 0.6 + p, Math.sin(t * 5 + p * 2) * 0.13); }
+    for (const { f, h, w, p } of flames) { f.scale.set(w, h * low * (0.85 + Math.sin(t * 8 + p) * 0.16 + Math.sin(t * 13 + p * 3) * 0.1), w); f.rotation.set(Math.sin(t * 4 + p) * 0.08, t * 0.6 + p, Math.sin(t * 5 + p * 2) * 0.13); }
     const a = sparkGeo.attributes.position;
     sparks.forEach((s, i) => { s.t += dt; if (s.t > 2.6) { s.t = -Math.random() * 3; s.x = (Math.random() - 0.5) * 0.9; } const u = Math.max(0, s.t); a.setXYZ(i, s.x + Math.sin(u * 5 + i) * 0.07, s.t < 0 ? -1 : 0.3 + u * 0.55, FZ - 0.35 + u * 0.03); });
     a.needsUpdate = true;
@@ -119,9 +123,16 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
 
   // ---------- pictures ----------
   // a painting facing +z in its own space; ry turns it to its wall
-  const picture = (tex, w, h, x, y, z, ry, { frame = 0.13, color = GOLD, tilt = 0, glow = 0.16 } = {}) => {
-    const p = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: glow })));
-    p.position.set(x + Math.sin(ry) * 0.06, y, z + Math.cos(ry) * 0.06); p.rotation.set(0, ry, tilt, 'YXZ');
+  // paint(awake) draws it: the second one lies over the first and comes through as they wake
+  const picture = (paint, w, h, x, y, z, ry, { frame = 0.13, color = GOLD, tilt = 0, glow = 0.16 } = {}) => {
+    const canvas = (awake) => {
+      const map = paint(awake), off = awake ? 0.064 : 0.06;
+      const c = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.9, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: glow, transparent: awake })));
+      c.position.set(x + Math.sin(ry) * off, y, z + Math.cos(ry) * off); c.rotation.set(0, ry, tilt, 'YXZ');
+      return c;
+    };
+    const p = canvas(false), over = canvas(true);
+    mood.follow((k) => { over.material.opacity = k; over.visible = k > 0; });
     if (!frame) return p;
     const k = new Kit(rng, kit.parts, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), p.quaternion, new THREE.Vector3(1, 1, 1)));
     for (const s of [-1, 1]) {
@@ -130,10 +141,10 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
     }
     return p;
   };
-  picture(draw.familyPortrait(), 2.6, 1.95, 0, 3.62, FZ + 0.06, 0, { frame: 0.18, glow: 0.42 });
-  picture(draw.moonPicnic(), 1.75, 1.17, 3.4, 2.9, Z, Math.PI);
-  picture(draw.grandpaFishing(), 0.95, 1.19, X, 2.95, -2.7, -Math.PI / 2, { tilt: 0.025, color: 0x7a5232 });
-  picture(draw.boysDrawing(), 0.72, 0.54, -4.75, 2.0, Z - 0.02, Math.PI, { frame: 0, tilt: -0.07, glow: 0.12 });
+  picture(draw.familyPortrait, 2.6, 1.95, 0, 3.62, FZ + 0.06, 0, { frame: 0.18, glow: 0.42 });
+  picture(draw.moonPicnic, 1.75, 1.17, 3.4, 2.9, Z, Math.PI);
+  picture(draw.grandpaFishing, 0.95, 1.19, X, 2.95, -2.7, -Math.PI / 2, { tilt: 0.025, color: 0x7a5232 });
+  picture(draw.boysDrawing, 0.72, 0.54, -4.75, 2.0, Z - 0.02, Math.PI, { frame: 0, tilt: -0.07, glow: 0.12 });
 
   // ---------- furniture ----------
   const shade = new THREE.MeshBasicMaterial({ map: softTexture(), color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false });
@@ -180,8 +191,10 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   kit.ball(0.13, 3.05, 0.13, -2.45, 0xa63c36); kit.ring(0.115, 0.02, 3.05, 0.13, -2.45, 0xc4574c, { rx: 0.6, ry: 0.4 }); kit.ring(0.115, 0.02, 3.05, 0.13, -2.45, 0xc4574c, { rx: 1.8, ry: 0.9 });
   const yarn = new THREE.CatmullRomCurve3([[3.12, 0.04, -2.5], [3.4, 0.04, -2.2], [3.65, 0.04, -2.45], [3.9, 0.1, -2.55], [4.05, 0.62, -2.75]].map((p) => new THREE.Vector3(...p)));
   kit.add(new THREE.TubeGeometry(yarn, 20, 0.014, 4), 0xa63c36);
-  // slippers, left exactly where he steps into them
-  for (const s of [-1, 1]) { const k = kit.at(3.72 + s * 0.13, 0, -1.92 + s * 0.12, -0.75 + s * 0.1); k.soft(0.17, 0.07, 0.4, 0, 0.04, 0, 0x6d3f2c); k.soft(0.19, 0.14, 0.22, 0, 0.09, 0.1, 0x9a4a3a); k.ball(0.045, 0, 0.17, 0.13, CREAM); }
+  // slippers, left exactly where he steps into them: gone when he's up
+  const slippers = new Kit(rng);
+  for (const s of [-1, 1]) { const k = slippers.at(3.72 + s * 0.13, 0, -1.92 + s * 0.12, -0.75 + s * 0.1); k.soft(0.17, 0.07, 0.4, 0, 0.04, 0, 0x6d3f2c); k.soft(0.19, 0.14, 0.22, 0, 0.09, 0.1, 0x9a4a3a); k.ball(0.045, 0, 0.17, 0.13, CREAM); }
+  mood.either(add(slippers.mesh()), null);
 
   // the game they left halfway, and the boys' cushions
   const T = { x: 0, z: -0.5 }, tb = kit.at(T.x, 0, T.z);
@@ -191,9 +204,17 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   const bd = tb.at(-0.06, 0.54, 0.04, 0.22);
   bd.box(0.76, 0.04, 0.76, 0, 0, 0, DARK);
   for (let i = 0; i < 64; i++) bd.box(0.084, 0.012, 0.084, ((i % 8) - 3.5) * 0.085, 0.024, (Math.floor(i / 8) - 3.5) * 0.085, (i + Math.floor(i / 8)) % 2 ? 0x5a3426 : CREAM, { r: 0, vary: 0.02 });
-  const piece = (c, r, big, col) => { const k = bd.at((c - 3.5) * 0.085, 0.03, (r - 3.5) * 0.085); k.turned([[0.03, 0], [0.028, 0.02], [0.013, 0.04], [0.012, big ? 0.1 : 0.06], [0.024, big ? 0.115 : 0.07], [0, big ? 0.13 : 0.075]], 0, 0, 0, col, 6); k.ball(big ? 0.022 : 0.02, 0, big ? 0.145 : 0.085, 0, col, 1, 1, 1, 0); };
-  for (const [c, r, b] of [[0, 7, 1], [4, 7, 1], [6, 6, 0], [5, 6, 0], [0, 5, 0], [3, 4, 0], [2, 4, 1], [5, 5, 1]]) piece(c, r, b, 0xf3e6c8);
-  for (const [c, r, b] of [[1, 0, 1], [4, 0, 1], [6, 1, 0], [5, 2, 0], [0, 1, 0], [3, 3, 0], [6, 3, 1]]) piece(c, r, b, 0x8c2f36);
+  const piece = (on, c, r, big, col) => { const k = on.at((c - 3.5) * 0.085, 0.03, (r - 3.5) * 0.085); k.turned([[0.03, 0], [0.028, 0.02], [0.013, 0.04], [0.012, big ? 0.1 : 0.06], [0.024, big ? 0.115 : 0.07], [0, big ? 0.13 : 0.075]], 0, 0, 0, col, 6); k.ball(big ? 0.022 : 0.02, 0, big ? 0.145 : 0.085, 0, col, 1, 1, 1, 0); };
+  const game = new Kit(rng, [], bd.base);
+  for (const [c, r, b] of [[0, 7, 1], [4, 7, 1], [6, 6, 0], [5, 6, 0], [0, 5, 0], [3, 4, 0], [2, 4, 1], [5, 5, 1]]) piece(game, c, r, b, 0xf3e6c8);
+  for (const [c, r, b] of [[1, 0, 1], [4, 0, 1], [6, 1, 0], [5, 2, 0], [0, 1, 0], [3, 3, 0], [6, 3, 1]]) piece(game, c, r, b, 0x8c2f36);
+  // awake, someone has played on: red has closed in, and the pale king is down
+  const later = new Kit(mulberry32(9), [], bd.base);
+  for (const [c, r, b] of [[0, 7, 1], [6, 6, 0], [0, 5, 0], [2, 4, 1]]) piece(later, c, r, b, 0xf3e6c8);
+  for (const [c, r, b] of [[4, 5, 1], [3, 6, 1], [6, 1, 0], [5, 2, 0], [0, 1, 0], [5, 6, 1]]) piece(later, c, r, b, 0x8c2f36);
+  for (let i = 0; i < 4; i++) piece(later, 8.6, 1.4 + i * 1.1, i % 2, 0xf3e6c8);   // the ones it took, stood in a row
+  const fallen = later.at(0.02, 0.055, 0.29); fallen.rod(0.028, 0.016, 0.13, 0, 0, 0, 0xf3e6c8, { rz: Math.PI / 2, n: 6 }); fallen.ball(0.022, -0.08, 0, 0, 0xf3e6c8);
+  mood.either(add(game.mesh()), add(later.mesh()));
   const mug = (k, x, z, col, drink) => { k.rod(0.055, 0.062, 0.13, x, 0.6, z, col, { n: 9 }); k.ring(0.04, 0.012, x + 0.075, 0.6, z, col, { n: 8 }); k.rod(0.05, 0.05, 0.01, x, 0.662, z, drink, { n: 9 }); };
   mug(tb, 0.52, 0.2, 0x5f8a86, 0x8e1f28); mug(tb, -0.5, -0.32, 0xd9a441, 0x8e1f28);
   tb.rod(0.1, 0.15, 0.03, 0.42, 0.55, -0.36, CREAM, { n: 12 }); for (const [x, z] of [[0.4, -0.4], [0.46, -0.33], [0.38, -0.31]]) tb.rod(0.045, 0.045, 0.02, x, 0.575, z, 0xb87a3e, { n: 8, rx: 0.2 });
@@ -248,8 +269,8 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   // ---------- east: the window nobody opens, the clock ----------
   const WZ = 0.75, WH = 3.3, WY = 1.25;
   const win = kit.at(X, 0, WZ, -Math.PI / 2);
-  add(new THREE.Mesh(new THREE.PlaneGeometry(0.16, WH), glowMat(0xffe0a0))).position.set(X - 0.1, WY + WH / 2, WZ);
-  group.children.at(-1).rotation.y = -Math.PI / 2;
+  const gapLight = add(new THREE.Mesh(new THREE.PlaneGeometry(0.16, WH), glowMat(0xffe0a0)));
+  gapLight.position.set(X - 0.1, WY + WH / 2, WZ); gapLight.rotation.y = -Math.PI / 2;
   win.box(2.1, 0.14, 0.2, 0, WY - 0.12, 0.1, DARK, { r: 0.04 }); for (const s of [-1, 1]) win.box(0.16, WH + 0.2, 0.2, s * 0.92, WY + WH / 2, 0.1, DARK, { r: 0.04 });
   win.rod(0.045, 0.045, 2.7, 0, WY + WH + 0.24, 0.36, GOLD, { rz: Math.PI / 2 }); for (const s of [-1, 1]) win.ball(0.1, s * 1.38, WY + WH + 0.24, 0.36, GOLD);
   for (const s of [-1, 1]) {   // heavy cloth, not quite meeting in the middle
@@ -263,21 +284,25 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
     for (let i = 0; i < 7; i++) win.ring(0.062, 0.014, s * (0.12 + i * 0.17), WY + WH + 0.2, 0.36, GOLD, { ry: Math.PI / 2, n: 8 });
   }
   ground(X - 0.3, WZ, 1, 3);
-  // the one blade of afternoon that gets in: a thin sheet of light from the gap down to the floor, and its dust
-  const beam = new THREE.BufferGeometry(), sheets = [], tint = [], gold = new THREE.Color(0xffc870);
+  // the one blade of afternoon that gets in: a thin sheet of light from the gap down to the floor, and its dust.
+  // Awake, it's the moon's
+  const beam = new THREE.BufferGeometry(), sheets = [], tint = [];
   const top = [X - 0.38, WY + WH - 0.1], low = [X - 0.38, WY], fall = 0.72, drift = 0.24;
   const foot = ([x, y]) => [x - y / fall, 0.04, WZ + (y / fall) * drift];
   for (const o of [-1, 0, 1]) {
     const [a, b, c, d] = [[...top, WZ], [...low, WZ], foot(low), foot(top)].map(([x, y, z], i) => [x, y, z + o * (i > 1 ? 0.075 : 0.02)]);
-    for (const [v, k] of [[a, 0.012], [b, 0.05], [c, 0.03], [a, 0.012], [c, 0.03], [d, 0]]) { sheets.push(...v); tint.push(gold.r * k, gold.g * k, gold.b * k); }
+    for (const [v, k] of [[a, 0.012], [b, 0.05], [c, 0.03], [a, 0.012], [c, 0.03], [d, 0]]) { sheets.push(...v); tint.push(k, k, k); }
   }
   const [f0, f1] = [foot(low), foot(top)];   // where it lands
-  for (const [v, k] of [[[f0[0], 0.045, f0[2] - 0.05], 0.5], [[f0[0], 0.045, f0[2] + 0.05], 0.5], [[f1[0], 0.045, f1[2] + 0.13], 0], [[f0[0], 0.045, f0[2] - 0.05], 0.5], [[f1[0], 0.045, f1[2] + 0.13], 0], [[f1[0], 0.045, f1[2] - 0.13], 0]]) { sheets.push(...v); tint.push(gold.r * k, gold.g * k, gold.b * k); }
+  for (const [v, k] of [[[f0[0], 0.045, f0[2] - 0.05], 0.5], [[f0[0], 0.045, f0[2] + 0.05], 0.5], [[f1[0], 0.045, f1[2] + 0.13], 0], [[f0[0], 0.045, f0[2] - 0.05], 0.5], [[f1[0], 0.045, f1[2] + 0.13], 0], [[f1[0], 0.045, f1[2] - 0.13], 0]]) { sheets.push(...v); tint.push(k, k, k); }
   beam.setAttribute('position', new THREE.Float32BufferAttribute(sheets, 3)); beam.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
-  add(new THREE.Mesh(beam, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))).renderOrder = 2;
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffc870, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  add(new THREE.Mesh(beam, beamMat)).renderOrder = 2;
   const motes = 46, dustGeo = new THREE.BufferGeometry(), seeds = Array.from({ length: motes }, () => [rng(), rng(), rng() * 9]);
   dustGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(motes * 3), 3));
-  add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffd79a, size: 0.045, map: softTexture(), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })));
+  const dustMat = new THREE.PointsMaterial({ color: 0xffd79a, size: 0.045, map: softTexture(), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending });
+  add(new THREE.Points(dustGeo, dustMat));
+  for (const m of [gapLight.material, beamMat, dustMat]) mood.tint(m.color, 0x86a8ff);
   animated.push((dt, t) => {
     const p = dustGeo.attributes.position;
     seeds.forEach(([u, v, s], i) => {
@@ -335,7 +360,7 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   sb.box(0.42, 0.18, 0.3, 0, 1.09, 0.36, WINE, { r: 0.02 }); sb.box(0.42, 0.3, 0.03, 0, 1.32, 0.2, WINE, { rx: -0.2 }); sb.box(0.34, 0.22, 0.02, 0, 1.32, 0.22, OCHRE, { rx: -0.2 });
   const dancer = new Kit(rng); dancer.rod(0.06, 0.012, 0.13, 0, 0.075, 0, CREAM); dancer.ball(0.028, 0, 0.17, 0, 0xecdfd2); dancer.rod(0.07, 0.07, 0.01, 0, 0.005, 0, GOLD);
   for (const s of [-1, 1]) dancer.box(0.075, 0.05, 0.008, s * 0.045, 0.13, -0.015, 0x3a2c3e, { rz: s * 0.5, r: 0 });   // with little bat wings
-  const twirl = add(dancer.mesh()); twirl.position.set(3.4, 1.18, Z - 0.38); animated.push((dt) => { twirl.rotation.y += dt * 0.9; });
+  const twirl = add(dancer.mesh()); twirl.position.set(3.4, 1.18, Z - 0.38); animated.push((dt) => { twirl.rotation.y += dt * mood.mix(0.9, 0); });   // awake, she has stopped with the tune
   for (const [x, w, h, c] of [[-0.42, 0.2, 0.26, GOLD], [-0.68, 0.26, 0.2, 0x7a5232]]) { sb.box(w, h, 0.03, x, 1.0 + h / 2, 0.34, c, { rx: -0.16 }); sb.box(w - 0.06, h - 0.06, 0.01, x, 1.0 + h / 2, 0.358, 0xd8c6a0, { rx: -0.16, r: 0 }); sb.ball(0.035, x, 1.02 + h / 2, 0.36, 0x4a3a3a, 1, 1.2, 0.3, 0); }
 
   // the boys' corner: a toy chest of the shape they know best, a horse, a castle of blocks
@@ -349,12 +374,15 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   chest.ball(0.15, -0.2, 0.62, 0.02, 0xb4483f); chest.box(0.08, 0.5, 0.03, -0.5, 0.7, 0, 0x9a6a3c, { rz: 0.5 }); chest.box(0.24, 0.05, 0.05, -0.43, 0.58, 0, 0x7a4b30, { rz: 0.5 });
   solid(-4.75, Z - 0.62, 0.95, 0.5); ground(-4.75, Z - 0.62, 2.6, 1.7);
 
-  const hs = kit.at(-4.55, 0, 2.55, 0.7);
+  const hs = new Kit(rng);
   for (const s of [-1, 1]) { hs.add(new THREE.TorusGeometry(0.95, 0.035, 5, 12, 1.3), 0xa63c36, m4(s * 0.17, 0.98, 0, 0, Math.PI / 2, 0).multiply(m4(0, 0, 0, 0, 0, -Math.PI / 2 - 0.65))); for (const q of [-1, 1]) hs.rod(0.04, 0.055, 0.44, s * 0.14, 0.27, q * 0.27, 0xd8b98a, { rx: -q * 0.24 }); }
   hs.soft(0.34, 0.34, 0.8, 0, 0.6, 0, 0xe2c79a); hs.soft(0.2, 0.52, 0.26, 0, 0.88, 0.38, 0xe2c79a, { rx: 0.45 }); hs.soft(0.18, 0.2, 0.42, 0, 1.1, 0.6, 0xe2c79a, { rx: 0.4 });
   for (let i = 0; i < 5; i++) hs.box(0.06, 0.13, 0.12, 0, 1.18 - i * 0.1, 0.34 - i * 0.045, 0x6b3a2a, { rx: 0.4 }); hs.soft(0.1, 0.42, 0.12, 0, 0.55, -0.44, 0x6b3a2a, { rx: 0.35 });
   for (const s of [-1, 1]) { hs.add(new THREE.ConeGeometry(0.04, 0.1, 4), 0xe2c79a, m4(s * 0.06, 1.24, 0.46)); hs.ball(0.018, s * 0.088, 1.13, 0.6, INKY); }
-  hs.soft(0.38, 0.09, 0.36, 0, 0.77, -0.02, 0x3d7470); round(-4.55, 2.55, 0.5); ground(-4.55, 2.55, 1.2, 1.7, 0.7);
+  hs.soft(0.38, 0.09, 0.36, 0, 0.77, -0.02, 0x3d7470);
+  const horse = add(hs.mesh()); horse.position.set(-4.55, 0, 2.55); horse.rotation.set(0, 0.7, 0, 'YXZ');
+  animated.push((dt, t) => { horse.rotation.x = Math.sin(t * 2.1) * 0.075 * mood.k; });   // awake, it is still rocking a little, as if someone had just got off
+  round(-4.55, 2.55, 0.5); ground(-4.55, 2.55, 1.2, 1.7, 0.7);
 
   const bl = kit.at(-2.75, 0, 2.75, 0.35), bc = [0xc4574c, 0xd9a441, 0x4a7f7a, 0xe2c79a, 0x5a83a0];
   const block = (x, y, z, c, w = 0.17) => bl.box(w, 0.17, 0.17, x, y + 0.085, z, bc[c], { r: 0.015, ry: (rng() - 0.5) * 0.16 });
@@ -380,7 +408,8 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   };
   const wick = (x, y, z, s = 1) => {
     const f = add(new THREE.Mesh(flameGeo, glowMat(0xffc25a))); f.position.set(x, y, z);
-    halo(x, y + 0.05, z, 0.75 * s, 0xffa040, 0.4); const p = rng() * 9;
+    const h = halo(x, y + 0.05, z, 0.75 * s, 0xffa040, 0.4), p = rng() * 9;
+    mood.follow(() => { h.material.opacity = mood.light(0.4, 0.26); });
     animated.push((dt, t) => { f.scale.set(0.14, 0.12 * (1 + Math.sin(t * 9 + p) * 0.12), 0.14); f.rotation.z = Math.sin(t * 3 + p) * 0.12; });
   };
   for (const [x, h] of [[-1.72, 0.26], [-1.5, 0.15], [1.62, 0.2]]) { candle(kit, x, M, FZ + 0.16, h); wick(x, M + 0.12 + h, FZ + 0.16); }
@@ -388,10 +417,14 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
 
   // ---------- lamps ----------
   const shadeMat = new THREE.MeshStandardMaterial({ color: 0xf2c98a, emissive: 0xff9c42, emissiveIntensity: 0.95, flatShading: true, side: THREE.DoubleSide, roughness: 1 });
+  mood.tint(shadeMat.color, 0xa8743c); mood.tint(shadeMat.emissive, 0xc8501c);
+  animated.push(() => { shadeMat.emissiveIntensity = mood.light(0.95, 0.5) * mood.flicker; });
   const lamp = (x, y, z, r, intensity, dist = 8) => {
     const s = add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r, r * 1.05, 10, 1, true), shadeMat)); s.position.set(x, y, z);
-    halo(x, y, z, r * 6, 0xffa850, 0.2);
-    add(new THREE.PointLight(0xffb068, intensity, dist, 1.4)).position.set(x - Math.sign(x) * 0.3, y + 0.1, z - Math.sign(z) * 0.3);   // a little into the room, so it doesn't burn out the wall behind
+    const h = halo(x, y, z, r * 6, 0xffa850, 0.2), l = add(new THREE.PointLight(0xffb068, intensity, dist, 1.4));
+    mood.tint(l.color, 0xf0924c);
+    animated.push(() => { l.intensity = mood.light(intensity, intensity * 0.42) * mood.flicker; h.material.opacity = mood.light(0.2, 0.1) * mood.flicker; });
+    l.position.set(x - Math.sign(x) * 0.3, y + 0.1, z - Math.sign(z) * 0.3);   // a little into the room, so it doesn't burn out the wall behind
   };
   // standing over grandpa's shoulder
   kit.turned([[0.24, 0], [0.22, 0.05], [0.04, 0.1], [0.03, 0.9], [0.05, 0.95], [0.028, 1.0], [0.025, 1.95]], 5.35, 0, -4.35, GOLD); lamp(5.35, 2.15, -4.35, 0.36, 15, 9); round(5.35, -4.35, 0.25);
@@ -407,8 +440,9 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; kit.rod(0.012, 0.012, 1.2, CH.x + Math.cos(a) * 0.42, CH.y + 0.43, CH.z + Math.sin(a) * 0.42, 0x3a3032, { rz: Math.cos(a) * 0.78, rx: -Math.sin(a) * 0.78, n: 4 }); }
   kit.rod(0.02, 0.02, H - CH.y - 0.85, CH.x, (H + CH.y + 0.85) / 2, CH.z, 0x3a3032);
 
-  // what the lamps leave is never black: a warm dusk
-  add(new THREE.HemisphereLight(0xd9b8ae, 0x8a6048, 1.75));
+  // what the lamps leave is never black: a warm dusk, and a cold one when they're awake
+  const dusk = add(new THREE.HemisphereLight(0xd9b8ae, 0x8a6048, 1.75));
+  mood.tint(dusk.color, 0x9a9cb8); mood.tint(dusk.groundColor, 0x5e4a50); mood.follow(() => { dusk.intensity = mood.light(1.75, 1.45); });
   add(kit.mesh());
 
   // the walls come last, so furniture can never push you into them

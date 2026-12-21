@@ -31,6 +31,8 @@
 //       action?() -> { id, label, icon } | null, doAction?(ctx),   // a contextual action (Space / the action button),
 //                                      //   e.g. taking the glacier's map from its crate; icon: the item's id when it
 //                                      //   takes an item (the pill shows that item's own button icon), else 'hand'
+//       test?() -> { id, label, waiting }, doTest?(),   // a button under the system ones (T on PC), only for trying out
+//                                      //   something still being designed; the HUD redraws it when id changes
 //       briefing?(touch) -> { image (SVG markup), text } | null,
 //                                      //   a note: one of your items while non-null (note button / Space);
 //                                      //   it is held up once when it first appears
