@@ -40,9 +40,10 @@ General principles that guide every design decision. New ones are added here as 
 - Every screen must look right on small and large screens alike, and on a phone whether or not the browser's bars (address bar, status bar) are showing: nothing overlaps, is cut off or scrolls where it shouldn't, and controls stay comfortable to reach on touch.
 
 ## Structure
-- The game is a sequence of themed worlds. World order: **Glacier → Alien → Desert**.
+- The game is a sequence of themed worlds. World order: **Glacier → Castle → Alien → Desert**.
 - There is no win: the run ends either when you're caught with no lives left or at the path not yet drawn (see below), beyond the last open world, since more worlds will be added. Only the first world is open for now: stepping through its portal leads to the path not yet drawn. The menu still shows every world's portal.
 - Each world can bring its own hunter behaviour, its own mechanics (e.g. the Glacier's snow storms and ice hole) and its own settings. A hunter without its own behaviour gets the plain chase, and a world may have no hunter at all.
+- **Still being built**: the Castle has one room so far (see The Castle), with no gems, portal or hunter yet. It is played from its tab in Settings and left from the pause card.
 - Default rules: 3 lives; 3 gems needed in each world that has gems. Each world holds exactly the number of gems it needs: no spares. All values in this document are defaults and can be changed in Settings.
 
 ## Main menu (landing view)
@@ -64,7 +65,7 @@ General principles that guide every design decision. New ones are added here as 
 - **Language**: the game starts in Italian, whatever the browser's language, until you choose another (the choice is remembered). The choice appears only once the game speaks more than one language: each language named in itself, and choosing one restarts the game at the menu in that language (settings are kept). Reset to defaults leaves it alone. Key names are written as that language's keyboards print them (in Italian, Shift is Maiusc and Space is Spazio); the rest (WASD, Q, Esc, M, A / D) are the same in every language.
 - Hints that quote your carrying speeds (Yeti approach speed, storm close chase) update to match the speed lost per gem.
 - **Worlds** (each in its own tab):
-  - Every world: pace (100%, 40–150; see Speeds) and camera distance (7.5 m, 3–12).
+  - Every world: pace (100%, 40–150; the Castle 65%; see Speeds) and camera distance (7.5 m, 3–12; the Castle 5.2 m).
   - Every world with gems: gems needed (3, range 1–12; exactly this many gems are hidden in the world), and gem distance from the safe zone (50 m, 0–150; see Gems).
   - Glacier: Yeti approach distance (45 m), Yeti approach speed (65% of V), Yeti storm sprint (260% of V, 100–400%; its speed in a storm while farther than its approach distance), Yeti storm close chase (115% of V, 40–200%; its speed in a storm within its approach distance), Yeti forget time (8 s), number of storm devices (10), device trigger radius (20 m), storm radius min and max (45 m and 80 m; each storm picks a random radius in that range; min and max push each other so min ≤ max), ice hole distance (180 m, 30–220; the hole with the explorers' map never opens closer than this to the portal or to the spawn point).
 
@@ -127,7 +128,7 @@ Every toast in the game (see Design principles: anything that can be shown inste
 - Suit lights (along the lapels, the coat's hem, the belt buckle, the goggles' brow, the pack, the wrist scanner, the boot soles) glow steadily while moving and brighten with a slow pulse while you stand still, matching the moment you search for gems.
 
 ## Speeds
-Every speed is a fixed fraction of the player's running speed **V = 12 m/s**. Changing V rescales the whole game. Each world also has its own **pace**, a share of V that slows or quickens you and its hunter alike, so what you carry weighs the same everywhere. The table is at a pace of 100%. Hunter speeds depend only on the hunter's state, never on time spent in the world.
+Every speed is a fixed fraction of the player's running speed **V = 12 m/s**. Changing V rescales the whole game. Each world also has its own **pace**, a share of V that slows or quickens you and its hunter alike, so what you carry weighs the same everywhere. The table is at a pace of 100%; the Castle's is 65% (walking 3.9 m/s, running 7.8 m/s), because its rooms are small. Hunter speeds depend only on the hunter's state, never on time spent in the world.
 
 | Who / state | Speed | m/s |
 |---|---|---|
@@ -220,3 +221,18 @@ Why these values:
 - Inside a storm: thick fog and a blizzard cut visibility to ~30 m (never zero). A glowing line on the ground and a snow curtain mark its edge. A gust, a roar from the Yeti and wind sound announce it; the first storm of a run also brings its toast (see Toasts).
 - Only one storm at a time. Devices don't trigger once the portal is open, nor for 4 seconds after a storm ends.
 - Leaving the circle ends the storm, and so does going down into the ice hole. The device stays where it is: walking back into its trigger radius starts a new storm. Between shifts you can learn where devices are; taking the map and each delivery reshuffle them.
+
+## The Castle
+The home of a family of vampires: mum, dad, grandpa and two boys. You are always inside it, and never see it from outside.
+- **Two states**: the family **asleep** (warm, comforting, the traces of a simple life) and the family **awake** (more sinister, through different light and small, sensible changes to things, paintings and sounds). They are very distinct without being exaggerated. Only the first exists so far.
+- **The Resonance Call is silent**: standing still never sends a ring or a trail.
+- **The way in, seen from the world before**: the portal that leads here is a Gothic doorway of dark stone under a steep gable, with a rose window glowing red, wine banners, a lantern on each side and an iron bat on top.
+- **Rooms** are intimate, never wide and bare: a few good things, each with a reason to be there. What stands in the middle of one is low enough never to come between you and the camera.
+- **Camera indoors**: it follows you as it does outside, only closer, and never leaves the room. Near a wall it slides along it and comes down to look over your shoulder into the room, always keeping you in view. The way you walk is always the way you see.
+
+### The parlour, asleep
+- A panelled, papered room of 12 × 10 m under heavy beams, on an evening that never ends: firelight, three shaded lamps and candles, and one thin blade of cold light with dust in it where the curtains don't quite meet.
+- **The family is in the things they left**: their portrait over the hearth; an armchair each for mum (teal), dad (wine) and grandpa (olive, with his patchwork and knitting); a game of chess half played on a low table between cushions; paintings of a picnic under the moon and of grandpa fishing; the boys' drawing, their heights marked by the door over far too many years, a rocking horse, blocks, and a toy chest shaped like a coffin.
+- **Quiet hints of what they are**: a mirror kept covered, curtains drawn tight, those years by the door.
+- Also there: a wall of books with a ladder, a tall clock, a gramophone, a music box on the sideboard, a cat asleep near the fire.
+- **Sound**: the fire, the clock ticking with its pendulum, the music box playing a slow lullaby and resting between rounds, and someone snoring a floor away. Each is louder as you come near its place. There is no other music. Steps are soft on the rug and knock on the boards.

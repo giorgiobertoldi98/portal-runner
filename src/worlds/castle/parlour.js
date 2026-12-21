@@ -18,12 +18,10 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   const rng = mulberry32(77), group = new THREE.Group(), kit = new Kit(rng);
   const colliders = [], animated = [];
   const solid = (x, z, hx, hz) => colliders.push({ type: 'box', x, z, hx, hz });
-  const round = (x, z, r) => colliders.push({ x, z, r });
+  const round = (x, z, r) => colliders.push({ x, z, r, low: true });   // all lower than the camera ever goes (cameraBox.y0)
   const add = (o) => { group.add(o); return o; };
 
   // ---------- shell ----------
-  for (const [x, z, hx, hz] of [[-X - 1, 0, 1, D], [X + 1, 0, 1, D], [0, -Z - 1, W, 1], [0, Z + 1, W, 1]]) solid(x, z, hx, hz);
-
   const nCol = 26, pw = W / nCol;
   for (let i = 0; i < nCol; i++) for (let z = -Z - rng() * 2.4; z < Z;) {
     const l = 2.2 + rng() * 1.6;
@@ -413,6 +411,8 @@ export function buildParlour({ shadowMap = 1024 } = {}) {
   add(new THREE.HemisphereLight(0xd9b8ae, 0x8a6048, 1.75));
   add(kit.mesh());
 
+  // the walls come last, so furniture can never push you into them
+  for (const [x, z, hx, hz] of [[-X - 1, 0, 1, D], [X + 1, 0, 1, D], [0, -Z - 1, W, 1], [0, Z + 1, W, 1]]) solid(x, z, hx, hz);
   return {
     group, colliders, musicBox,
     clock: { x: X - 0.3, z: 3.55 }, hearth: { x: 0, z: FZ },

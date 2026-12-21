@@ -3,7 +3,7 @@
 // walls never make the camera jump. The closer a wall brings it, the more it becomes a view over your shoulder:
 // lower, a little to one side, looking past you into the room.
 // The view and the controls always share one heading (rig.yaw): when a wall forces the view round, the yaw itself turns,
-// and rig.fixedView tells the rig to hold your walking direction meanwhile (CameraRig.moveYaw), so your path never bends.
+// and rig.turned tells the rig to hold your walking direction meanwhile (CameraRig.moveYaw), so your path never bends.
 // Whatever stands in the middle of a room must be lower than `box.y0`, so nothing there can come in the way.
 import { clamp, damp, lerp } from '../../engine/utils.js';
 
@@ -38,7 +38,7 @@ export function createRoomCamera() {
     const flat = Math.hypot(x - t.x, z - t.z), away = wrap(Math.atan2(t.x - x, t.z - z) - (rig.yaw + Math.PI));
     const turn = clamp(Math.sign(away) * Math.max(0, Math.abs(away) - IN_FRAME[0]) * (1 - Math.exp(-7 * dt)), -TURN_MAX * dt, TURN_MAX * dt);
     rig.yaw += turn;
-    rig.fixedView = Math.abs(turn) > 1e-4;
+    rig.turned = Math.abs(turn) > 1e-4;
     const level = Math.atan2(t.y + 1.35 - y, flat + lost * AHEAD), head = IN_FRAME[1] - Math.atan2(y - t.y - 1.7, flat);
     const down = Math.min(level, head);
     tilt = tilt === null ? down : damp(tilt, down, 12, dt);
@@ -46,7 +46,7 @@ export function createRoomCamera() {
     camera.lookAt(x + Math.sin(h), y + Math.tan(up), z + Math.cos(h));
 
     if (near < NEAREST * 1.6 && rig.sinceLook > 1) {
-      rig.fixedView = true;
+      rig.turned = true;
       const open = Math.atan2((box.x0 + box.x1) / 2 - t.x, (box.z0 + box.z1) / 2 - t.z);
       rig.yaw += clamp(wrap(open - rig.yaw), -1, 1) * TURN * (1 - near / (NEAREST * 1.6)) * dt;
     }
