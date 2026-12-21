@@ -10,8 +10,8 @@ import { buildParlour } from './parlour.js';
 import { ParlourSound, FOOTSTEP } from './parlourSound.js';
 import { createRoomCamera } from './roomCamera.js';
 
-const PACE = 0.65, CAMERA = 5.2;   // indoors: a calmer walk and a closer camera than out in the open
-const touch = matchMedia('(pointer: coarse)').matches;
+const PACE = 0.65, CAMERA = 5.2;   // indoors: a calmer pace (walking and running alike) and a closer camera than out in the open
+const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 document.body.classList.toggle('touch', touch);
 
 const canvas = document.getElementById('game'), enter = document.getElementById('enter');
@@ -38,7 +38,6 @@ player.speedMul = PACE;
 rig.snap(player);
 
 const input = new Input(canvas, document.getElementById('joystick'), document.getElementById('joy-knob'));
-input.walkOnly = true;
 const audio = new AudioEngine(), sound = new ParlourSound(audio, room);
 const world = { colliders: room.colliders, radius: 100, heightAt: () => 0 };
 
