@@ -8,8 +8,9 @@ import { ParlourSound, AMBIENT, FOOTSTEP } from './castle/parlourSound.js';
 import { createRoomCamera } from './castle/roomCamera.js';
 import { createPortalFrame } from './castle/portalFrame.js';
 
+// candlelight, a little rosy: the portal's colours say someone is home, and nothing about who
 const theme = {
-  glow: 0xff5a5e, colA: 0x1d0614, colB: 0xa32440, colC: 0xffcfa4, stone: 0x64525e, css: '#ff9a8c', hum: 98,
+  glow: 0xff9f78, colA: 0x1b1220, colB: 0x8d5557, colC: 0xffe2bd, stone: 0x7d7573, css: '#ffb094', hum: 98,
 };
 
 function build({ quality }) {

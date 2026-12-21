@@ -226,7 +226,7 @@ Why these values:
 The home of a family of vampires: mum, dad, grandpa and two boys. You are always inside it, and never see it from outside.
 - **Two states**: the family **asleep** (warm, comforting, the traces of a simple life) and the family **awake** (more sinister, through different light and small, sensible changes to things, paintings and sounds). They are very distinct without being exaggerated. Only the first exists so far.
 - **The Resonance Call is silent**: standing still never sends a ring or a trail.
-- **The way in, seen from the world before**: the portal that leads here is a Gothic doorway of dark stone under a steep gable, with a rose window glowing red, wine banners, a lantern on each side and an iron bat on top.
+- **The way in, seen from the world before**: the portal that leads here gives almost nothing away: an old stone doorway with ivy up one side and a lantern left burning on each, its light the colour of candles. It says someone is home, not who, and nothing about a castle.
 - **Rooms** are intimate, never wide and bare: a few good things, each with a reason to be there. What stands in the middle of one is low enough never to come between you and the camera.
 - **Camera indoors**: it follows you as it does outside, only closer, and never leaves the room. Near a wall it slides along it and comes down to look over your shoulder into the room, always keeping you in view. The way you walk is always the way you see.
 
