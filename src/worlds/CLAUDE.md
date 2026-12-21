@@ -1,6 +1,6 @@
 # Worlds — what every world module must keep
 
-What a world is, how it plugs in, and the rules a new or changed world must follow. The full contract (every field and optional hook) is the header of `registry.js`: keep it in step with the code whenever a hook is added or changed.
+What a world is, how it plugs in, and the rules a new or changed world must follow. Each world's design is in `docs/worlds/<id>.md`: read it before working on that world. The full contract (every field and optional hook) is the header of `registry.js`: keep it in step with the code whenever a hook is added or changed.
 
 - **Self-contained**: a world is its module plus a registry entry. Adding or changing one never touches another world, `settings.js`, the menu or the HUD: the game loop reads it only through the contract's hooks, and the menu, Settings and portal frames build themselves from the registry.
 - **Its own text**: every word it shows (name, Settings tab, arrival line, hunter, actions, toasts, notes, map labels, setting labels and hints) lives in its `strings`, per language, and is read with `tr('<id>.<key>')`; text shared with other worlds or with the game (item names, actions on items) comes from the game catalogue instead (see `src/i18n/CLAUDE.md`).
