@@ -63,7 +63,7 @@ export default {
   },
   theme,
   // indoors everything is closer: a calmer pace and a nearer camera. No gems yet
-  tuning: { gems: 0, pace: 0.55, camera: 5.2 },
+  tuning: { gems: 0, pace: 0.55, camera: 4.2 },
   createPortalFrame,
   build,
 };
