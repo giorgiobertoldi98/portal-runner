@@ -323,7 +323,9 @@ export function buildParlour({ mood, shadowMap = 1024 }) {
   ck.box(0.03, 0.17, 0.014, 0.045, 2.485, 0.608, DARK, { rz: -0.6, r: 0 }); ck.box(0.022, 0.23, 0.014, -0.075, 2.5, 0.612, DARK, { rz: 0.75, r: 0 });
   const pend = new Kit(rng); pend.rod(0.012, 0.012, 0.8, 0, -0.4, 0, GOLD, { n: 5 }); pend.rod(0.105, 0.105, 0.03, 0, -0.82, 0, GOLD, { rx: Math.PI / 2, n: 14 });
   const swing = add(pend.mesh()); swing.position.set(X - 0.51, 1.82, 3.55); swing.rotation.order = 'YXZ'; swing.rotation.y = -Math.PI / 2;
-  animated.push((dt, t) => { swing.rotation.z = Math.sin(t * Math.PI) * 0.12; });   // one tick a second, like its sound
+  // `swings` counts them, and the sound ticks by it: one a second, one every two once they are awake
+  const clock = { x: X - 0.3, z: 3.55, swings: 0 };
+  animated.push((dt) => { clock.swings += dt * mood.mix(1, 0.5); swing.rotation.z = Math.sin(clock.swings * Math.PI) * 0.12; });
 
   // ---------- south: door, mirror, sideboard, the boys' corner ----------
   const door = kit.at(0, 0, Z, Math.PI);
@@ -360,7 +362,7 @@ export function buildParlour({ mood, shadowMap = 1024 }) {
   sb.box(0.42, 0.18, 0.3, 0, 1.09, 0.36, WINE, { r: 0.02 }); sb.box(0.42, 0.3, 0.03, 0, 1.32, 0.2, WINE, { rx: -0.2 }); sb.box(0.34, 0.22, 0.02, 0, 1.32, 0.22, OCHRE, { rx: -0.2 });
   const dancer = new Kit(rng); dancer.rod(0.06, 0.012, 0.13, 0, 0.075, 0, CREAM); dancer.ball(0.028, 0, 0.17, 0, 0xecdfd2); dancer.rod(0.07, 0.07, 0.01, 0, 0.005, 0, GOLD);
   for (const s of [-1, 1]) dancer.box(0.075, 0.05, 0.008, s * 0.045, 0.13, -0.015, 0x3a2c3e, { rz: s * 0.5, r: 0 });   // with little bat wings
-  const twirl = add(dancer.mesh()); twirl.position.set(3.4, 1.18, Z - 0.38); animated.push((dt) => { twirl.rotation.y += dt * mood.mix(0.9, 0); });   // awake, she has stopped with the tune
+  const twirl = add(dancer.mesh()); twirl.position.set(3.4, 1.18, Z - 0.38); animated.push((dt) => { twirl.rotation.y += dt * mood.mix(0.9, 0.55); });   // awake, she slows down with the tune
   for (const [x, w, h, c] of [[-0.42, 0.2, 0.26, GOLD], [-0.68, 0.26, 0.2, 0x7a5232]]) { sb.box(w, h, 0.03, x, 1.0 + h / 2, 0.34, c, { rx: -0.16 }); sb.box(w - 0.06, h - 0.06, 0.01, x, 1.0 + h / 2, 0.358, 0xd8c6a0, { rx: -0.16, r: 0 }); sb.ball(0.035, x, 1.02 + h / 2, 0.36, 0x4a3a3a, 1, 1.2, 0.3, 0); }
 
   // the boys' corner: a toy chest of the shape they know best, a horse, a castle of blocks
@@ -449,7 +451,7 @@ export function buildParlour({ mood, shadowMap = 1024 }) {
   for (const [x, z, hx, hz] of [[-X - 1, 0, 1, D], [X + 1, 0, 1, D], [0, -Z - 1, W, 1], [0, Z + 1, W, 1]]) solid(x, z, hx, hz);
   return {
     group, colliders, musicBox,
-    clock: { x: X - 0.3, z: 3.55 }, hearth: { x: 0, z: FZ },
+    clock, hearth: { x: 0, z: FZ },
     spawn: { x: 0, z: 2.6, heading: Math.PI },
     onRug: (x, z) => Math.abs(x) < 3 && Math.abs(z + 0.55) < 2.25,
     cameraBox: { x0: -X + 0.75, x1: X - 0.75, z0: FZ + 0.35, z1: Z - 0.35, y0: 1.95, y1: 4.5 },

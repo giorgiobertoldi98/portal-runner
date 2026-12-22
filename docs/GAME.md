@@ -5,7 +5,7 @@
 ## The worlds' own files
 What belongs to one world alone is in that world's file: its look, places, hunter, mechanics, items, toasts, and the settings and values that differ from the shared ones. **Read a world's file only when the work concerns that world**; this document is enough for everything else.
 - `docs/worlds/glacier.md`: The Frozen Peaks. The Yeti and its speeds, the note, the ice hole and the explorers' map, the snow storms.
-- `docs/worlds/castle.md`: The Quiet House. Its two looks (asleep and awake), the parlour.
+- `docs/worlds/quietHouse.md`: The Quiet House. Its two looks (asleep and awake), the parlour.
 - `docs/worlds/alien.md` and `docs/worlds/desert.md`: their gem and hunter; the rest is still to be designed.
 
 A rule moves here once a second world shares it.
@@ -48,10 +48,10 @@ General principles that guide every design decision. New ones are added here as 
 - Every screen must look right on small and large screens alike, and on a phone whether or not the browser's bars (address bar, status bar) are showing: nothing overlaps, is cut off or scrolls where it shouldn't, and controls stay comfortable to reach on touch.
 
 ## Structure
-- The game is a sequence of themed worlds. World order: **Glacier → Castle → Alien → Desert**.
+- The game is a sequence of themed worlds. World order: **Glacier → The Quiet House → Alien → Desert**.
 - There is no win: the run ends either when you're caught with no lives left or at the path not yet drawn (see below), beyond the last open world, since more worlds will be added. Only the first world is open for now: stepping through its portal leads to the path not yet drawn. The menu still shows every world's portal.
 - Each world can bring its own hunter behaviour, its own mechanics (e.g. the Glacier's snow storms) and its own settings. A hunter without its own behaviour gets the plain chase, and a world may have no hunter at all.
-- **Still being built**: the Castle has one room so far (see its file), seen with the family asleep or awake, with no gems, portal or hunter yet. It is played from its tab in Settings and left from the pause card.
+- **Still being built**: The Quiet House has one room so far (see its file), seen with the family asleep or awake, with no gems, portal or hunter yet. It is played from its tab in Settings and left from the pause card.
 - Default rules: 3 lives; 3 gems needed in each world that has gems. Each world holds exactly the number of gems it needs: no spares. All values in this document are defaults and can be changed in Settings.
 
 ## Main menu (landing view)

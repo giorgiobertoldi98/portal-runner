@@ -1,8 +1,8 @@
-# Castle — The Quiet House
+# The Quiet House
 
 > This world as designed. It adds to `docs/GAME.md`, which holds the rules every world shares, and repeats none of them (a "see" pointing at a section not in this file means one there). Current state only, no implementation.
 
-- **The player knows it only as "The Quiet House"** (Italian: "La Casa Quieta"), in Settings too: no name, text or colour outside it may say castle or vampires. "Castle" is our own name for it.
+- **The name** (Italian: "La Casa Quieta") gives nothing away, and nor may anything else outside it, Settings included: no text or colour says who lives here.
 
 The home of a family of vampires: mum, dad, grandpa and two boys. You are always inside it, and never see it from outside.
 - **Two looks**: the family **asleep** (warm, comforting, the traces of a simple life) and the family **awake** (more sinister). They are very distinct without being exaggerated: awake it is still their home, never a horror set. The light does the obvious part; two or three small things, found afterwards, do the rest. The whole house is in one look at a time.
@@ -11,7 +11,7 @@ The home of a family of vampires: mum, dad, grandpa and two boys. You are always
 - **Open point, how and when they wake**: what brings the change on (something you do, something you carry, a moment), whether you see it happen or come back to find it done, whether it is sudden or gradual, what warns you (a sound, the light dropping), and whether they go back to sleep. To be decided once both looks are right; the way the change looks now is only a first try.
 - **Test button** (temporary, until that is decided): a small dashed pill under the system buttons, "Test: awake" / "Test: asleep" (T on PC). The change comes 4 seconds after you press it, counted on the button, so you can go and stand where you want to watch; pressing again meanwhile calls it off. You always start with the family asleep.
 - **The Resonance Call is silent**: standing still never sends a ring or a trail.
-- **The way in, seen from the world before**: the portal that leads here gives almost nothing away: an old stone doorway with ivy up one side and a lantern left burning on each, its light the colour of candles. It says someone is home, not who, and nothing about a castle.
+- **The way in, seen from the world before**: the portal that leads here gives almost nothing away: an old stone doorway with ivy up one side and a lantern left burning on each, its light the colour of candles. It says someone is home, not who.
 - **Rooms** are intimate, never wide and bare: a few good things, each with a reason to be there. What stands in the middle of one is low enough never to come between you and the camera.
 - **Camera indoors**: it follows you as it does outside, only closer, and never leaves the room. Near a wall it slides along it and comes down to look over your shoulder into the room, always keeping you in view. The way you walk is always the way you see.
 
@@ -24,10 +24,10 @@ The home of a family of vampires: mum, dad, grandpa and two boys. You are always
 
 ## The parlour, awake
 - **Light**: the fire burns lower, a darker amber with red at its heart; the lamps are dimmed and falter now and then; the shadows are cold, and the corners deeper. The blade of light between the curtains is the moon's.
-- **The family's pictures have changed**, frames and all else the same: over the hearth the background has gone black, their clothes have faded to greys and dull reds, and the faces are longer and waxen, hollow round the eyes, all looking at you with smiles a little too wide, just showing the teeth. At the picnic the moon is red and everyone has looked up. Grandpa has caught a fish that is only bones.
-- **The boys' drawing has one more person in it**, smaller than the rest and in fresher colours: a green coat, an orange scarf. Someone knows you're here.
+- **The family's pictures have changed**, frames and all else the same: over the hearth the background has gone black, and their clothes have faded to greys and dull reds. At the picnic the moon is red and everyone has looked up. Grandpa has caught a fish that is only bones.
+- **The faces change the same way in every picture**, the boys' drawing included: clearly longer, hollow round the eyes, with a wide shut mouth, almost flat. Blank, never smiling: a smile would tell you what they feel.
 - **Someone was just here**: the game of chess has gone on and the pale king lies fallen, grandpa's slippers are gone, and the rocking horse is still moving.
-- **Sound**: nobody snores any more, and the music box has run down, its dancer still. The clock is louder in the quiet, the fire softer, and now and then someone takes a few slow steps on the floor above.
+- **Sound**: the sounds you know from the sleeping house, each gone slightly wrong, so it is never empty. The clock takes two seconds for each tick, its pendulum slowed with it, deeper and a little quieter. The music box plays the same lullaby at two thirds of its speed and a little lower, a few notes missing and a few sour, its dancer slower too. The snoring has become a slow breath, still a floor away, of someone not asleep. Under it all lie a very low, soft note and a faint draught in the chimney; the fire is softer. Every half minute or so someone takes a few slow steps on the floor above.
 
 ## Settings
-- Pace 65% (walking 3.9 m/s, running 7.8 m/s), because its rooms are small. Camera distance 5.2 m.
+- Pace 55% (walking 3.3 m/s, running 6.6 m/s), because its rooms are small. Camera distance 5.2 m.

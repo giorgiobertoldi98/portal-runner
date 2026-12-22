@@ -1,4 +1,4 @@
-// The castle's mood: the family asleep (0) or awake (1), one for the whole house. A room is built once, and says beside
+// The Quiet House's mood: the family asleep (0) or awake (1), one for the whole house. A room is built once, and says beside
 // each thing that differs what it becomes when they wake; every room given the same mood changes together.
 // Things that can move from one look to the other blend (lights, colours, paintings); things that can't (a piece that
 // moved, slippers that are gone) change halfway, when the lights are at their lowest.

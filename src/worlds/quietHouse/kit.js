@@ -1,4 +1,4 @@
-// Building kit for the castle's rooms: solid pieces are collected and merged into one mesh (one draw call per room),
+// Building kit for the Quiet House's rooms: solid pieces are collected and merged into one mesh (one draw call per room),
 // with a slight tone change from piece to piece so wood and stone never look like flat plastic.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';

@@ -1,4 +1,4 @@
-// The castle's drawn surfaces: wallpaper, rug, the family's paintings, the boys' height marks.
+// The Quiet House's drawn surfaces: wallpaper, rug, the family's paintings, the boys' height marks.
 // Painted on canvases in the game's hand (ink outlines over watercolour washes), so no image files are needed.
 // Pictures of the family take `awake`: the same picture as it looks once they are up, the paint gone cold (tone), the
 // background dark, and the faces no longer the ones you remember (head).
@@ -118,14 +118,22 @@ export const rug = () => canvas(1024, 768, (g, w, h) => {
 
 const SKIN = '#ecdfd2', SKIN_SHADE = '#cdb8b4';
 
-// a head: pale, slightly pointed ears, a small closed smile. In an awake picture it is longer, waxen, hollow round the
-// eyes, and smiling a little too widely.
-function head(g, x, y, s, look) {
-  if (!cold) return drawHead(g, x, y, s, look);
-  g.save(); g.translate(x, y - 6 * s); g.scale(0.95, 1.17);
-  drawHead(g, 0, 0, s, look);
-  g.restore();
+// Awake, every face in every picture goes the same way: longer, hollow round the eyes, the mouth wide, shut and almost
+// flat, saying nothing. `fn` draws a head of size `s` centred on 0, 0 with its hat, if any; it grows mostly upwards, so
+// the chin stays on the collar.
+function face(g, x, y, s, fn) {
+  g.save(); g.translate(x, y);
+  if (cold) { g.translate(0, 22 * s); g.scale(0.93, 1.34); g.translate(0, -22 * s); }
+  fn(); g.restore();
 }
+// that mouth, `m` wide each side: a straight dark line between pale lips. Any droop at the ends reads as sad
+function mouth(g, x, y, m, lips = m * 0.2) {
+  if (lips) shape(g, 'rgb(122,82,84)', (c) => { c.moveTo(x - m, y); c.quadraticCurveTo(x, y - lips * 1.1, x + m, y); c.quadraticCurveTo(x, y + lips * 1.8, x - m, y); }, 0);
+  line(g, [[x - m, y], [x, y + m * 0.04], [x + m, y]], Math.max(2, m * 0.13), 'rgb(44,10,16)');
+}
+
+// a head: pale, slightly pointed ears, a small closed smile (awake, see face)
+const head = (g, x, y, s, look) => face(g, x, y, s, () => drawHead(g, 0, 0, s, look));
 function drawHead(g, x, y, s, { hair, style, brow = 0, smile = 10, beard, glasses }) {
   const e = (dx, dy, rx, ry, rot) => oval(x + dx * s, y + dy * s, rx * s, ry * s, rot);
   if (style === 'updo') { shape(g, hair, e(0, -52, 26, 24)); shape(g, hair, e(0, -16, 47, 48)); }
@@ -152,10 +160,7 @@ function drawHead(g, x, y, s, { hair, style, brow = 0, smile = 10, beard, glasse
   if (glasses) for (const d of [-1, 1]) shape(g, null, e(d * 14, -1, 12, 11), 3 * s);
   if (beard) shape(g, beard, (c) => { c.moveTo(x, y + 16 * s); c.quadraticCurveTo(x + 26 * s, y + 14 * s, x + 36 * s, y + 28 * s); c.quadraticCurveTo(x + 16 * s, y + 32 * s, x, y + 24 * s); c.quadraticCurveTo(x - 16 * s, y + 32 * s, x - 36 * s, y + 28 * s); c.quadraticCurveTo(x - 26 * s, y + 14 * s, x, y + 16 * s); }, 3);
   if (!cold) { line(g, [[x - smile * s, y + 29 * s], [x, y + 36 * s], [x + smile * s, y + 28 * s]], 3.5 * s, '#8d3b3b'); return; }
-  const m = Math.min(21, smile * 0.7 + 10);   // the smile, wider, and just open enough to show the teeth
-  shape(g, 'rgb(52,10,16)', (c) => { c.moveTo(x - m * s, y + 21 * s); c.quadraticCurveTo(x, y + 33 * s, x + m * s, y + 21 * s); c.quadraticCurveTo(x, y + 42 * s, x - m * s, y + 21 * s); }, 2.5);
-  shape(g, 'rgb(236,226,204)', (c) => { c.moveTo(x - m * 0.72 * s, y + 25.5 * s); c.quadraticCurveTo(x, y + 32.5 * s, x + m * 0.72 * s, y + 25.5 * s); c.quadraticCurveTo(x, y + 36.5 * s, x - m * 0.72 * s, y + 25.5 * s); }, 0);
-  for (const d of [-1, 1]) shape(g, 'rgb(236,226,204)', poly([x + d * m * 0.56 * s, y + 27 * s], [x + d * m * 0.3 * s, y + 29 * s], [x + d * m * 0.42 * s, y + 35.5 * s]), 0);
+  mouth(g, x, y + 30 * s, 20 * s);
 }
 
 function torso(g, x, y, w, h, col, neck = SKIN_SHADE) {
@@ -211,9 +216,14 @@ export const moonPicnic = (awake) => canvas(768, 512, (g, w, h) => {
   line(g, [[120, 390], [116, 270], [136, 170]], 18, '#4a3328'); for (const [x, y, r] of [[136, 150, 78], [76, 190, 54], [196, 190, 56]]) shape(g, '#3f5a4c', oval(x, y, r, r * 0.8), 4);
   shape(g, '#e9ddc4', poly([300, 420], [560, 412], [610, 470], [264, 480]), 4);
   for (let i = 0; i < 5; i++) line(g, [[322 + i * 54, 419], [300 + i * 66, 478]], 5, '#b4483f');
-  const sit = (x, y, s, body, hair) => { shape(g, body, (c) => { c.moveTo(x - 34 * s, y); c.quadraticCurveTo(x - 24 * s, y - 70 * s, x, y - 70 * s); c.quadraticCurveTo(x + 24 * s, y - 70 * s, x + 34 * s, y); }, 4); shape(g, SKIN, oval(x, y - 88 * s, 18 * s, 20 * s), 3); shape(g, hair, (c) => { c.arc(x, y - 92 * s, 20 * s, Math.PI, 0); }, 3);
-    // awake, they have all looked up from the picnic
-    if (awake) { for (const d of [-1, 1]) shape(g, 'rgb(24,10,16)', oval(x + d * 7 * s, y - 86 * s, 4.6 * s, 5.4 * s), 0); line(g, [[x - 9 * s, y - 78 * s], [x, y - 71 * s], [x + 9 * s, y - 78 * s]], 2.5, 'rgb(110,16,20)'); } };
+  const sit = (x, y, s, body, hair) => { shape(g, body, (c) => { c.moveTo(x - 34 * s, y); c.quadraticCurveTo(x - 24 * s, y - 70 * s, x, y - 70 * s); c.quadraticCurveTo(x + 24 * s, y - 70 * s, x + 34 * s, y); }, 4);
+    face(g, x, y - 88 * s, 0.42 * s, () => {
+      shape(g, SKIN, oval(0, 0, 18 * s, 20 * s), 3); shape(g, hair, (c) => { c.arc(0, -4 * s, 20 * s, Math.PI, 0); }, 3);
+      if (!awake) return;   // awake, they have all looked up from the picnic
+      for (const d of [-1, 1]) shape(g, 'rgb(24,10,16)', oval(d * 7 * s, 1 * s, 4.4 * s, 4.4 * s), 0);
+      mouth(g, 0, 12 * s, 9 * s, 0);
+    });
+  };
   sit(330, 424, 1, '#2f625f', '#6b2f26'); sit(520, 420, 1.08, '#3a2c3e', '#2a2028'); sit(424, 414, 0.95, '#8b8468', '#ddd6cc');
   sit(620, 452, 0.68, '#b0713a', '#2a2028'); sit(258, 462, 0.66, '#7a8a5a', '#6b2f26');
   shape(g, '#a56a3c', poly([416, 446], [466, 444], [462, 470], [420, 472]), 4); line(g, [[418, 446], [440, 414], [464, 444]], 4);
@@ -231,8 +241,10 @@ export const grandpaFishing = (awake) => canvas(512, 640, (g, w, h) => {
   shape(g, '#7a4b30', (c) => { c.moveTo(90, 470); c.lineTo(400, 470); c.quadraticCurveTo(380, 550, 320, 552); c.lineTo(160, 552); c.quadraticCurveTo(110, 550, 90, 470); }, 6);
   torso(g, 236, 330, 150, 142, '#6f6a55');
   shape(g, '#a63c36', (c) => c.rect(196, 326, 80, 24), 4);
-  head(g, 236, 268, 0.98, { hair: '#ddd6cc', style: 'bald', beard: '#ece6dc', glasses: true, smile: 14 });
-  shape(g, '#c9a566', oval(236, 220, 70, 14), 4); shape(g, '#c9a566', (c) => { c.arc(236, 218, 38, Math.PI, 0); }, 4);
+  face(g, 236, 268, 0.98, () => {
+    drawHead(g, 0, 0, 0.98, { hair: '#ddd6cc', style: 'bald', beard: '#ece6dc', glasses: true, smile: 14 });
+    shape(g, '#c9a566', oval(0, -48, 70, 14), 4); shape(g, '#c9a566', (c) => { c.arc(0, -50, 38, Math.PI, 0); }, 4);
+  });
   line(g, [[290, 410], [360, 300], [440, 210]], 6); line(g, [[440, 210], [444, 320]], 2.5);
   if (awake) {   // what is left of it
     shape(g, '#e6dcc4', oval(444, 328, 8, 9), 3); line(g, [[444, 336], [444, 366]], 3.5, '#e6dcc4');
@@ -241,7 +253,7 @@ export const grandpaFishing = (awake) => canvas(512, 640, (g, w, h) => {
   } else { shape(g, '#d98a4a', (c) => { c.ellipse(444, 338, 11, 18, 0, 0, 7); }, 3); shape(g, '#d98a4a', poly([444, 354], [434, 370], [454, 370]), 3); }   // a very small fish
 }, { awake });
 
-// the boys' own version of the family portrait. Awake, there is someone new in it: a green coat, an orange scarf
+// the boys' own version of the family portrait
 export const boysDrawing = (awake) => canvas(512, 384, (g, w, h) => {
   const rng = mulberry32(5);
   g.fillStyle = awake ? '#cbbfa8' : '#f0e4c8'; g.fillRect(0, 0, w, h);
@@ -251,19 +263,15 @@ export const boysDrawing = (awake) => canvas(512, 384, (g, w, h) => {
     crayon([[x, y - tall], [x, y - 28 * s]], col, 13);
     crayon([[x, y - 28 * s], [x - 16 * s, y]], col); crayon([[x, y - 28 * s], [x + 16 * s, y]], col);
     crayon([[x - 26 * s, y - tall * 0.62], [x, y - tall * 0.8], [x + 26 * s, y - tall * 0.62]], col);
-    shape(g, null, oval(x, y - tall - 20 * s, 20 * s, 20 * s), 6);
-    if (awake) { for (let i = 0; i < 7; i++) line(g, [[x + (-14 + i * 4) * s, y - tall - (i % 2 ? 7 : 16) * s], [x + (-10 + i * 4) * s, y - tall - (i % 2 ? 16 : 7) * s]], 3.5, '#a63c36'); for (const d of [-1, 1]) shape(g, INK, oval(x + d * 8 * s, y - tall - 26 * s, 5.5 * s, 6.5 * s), 0); return; }
-    line(g, [[x - 9 * s, y - tall - 14 * s], [x, y - tall - 5 * s], [x + 9 * s, y - tall - 14 * s]], 4, '#a63c36');
-    for (const d of [-1, 1]) { shape(g, INK, oval(x + d * 7 * s, y - tall - 25 * s, 2.5, 3), 0); line(g, [[x + d * 5 * s, y - tall - 10 * s], [x + d * 4 * s, y - tall - 3 * s]], 3); }
+    face(g, x, y - tall - 20 * s, 0.4 * s, () => {
+      shape(g, null, oval(0, 0, 20 * s, 20 * s), 6);
+      if (awake) { for (const d of [-1, 1]) shape(g, INK, oval(d * 8 * s, -5 * s, 5.5 * s, 5 * s), 0); line(g, [[-11 * s, 9 * s], [11 * s, 9 * s]], 4.5, '#a63c36'); return; }
+      line(g, [[-9 * s, 6 * s], [0, 15 * s], [9 * s, 6 * s]], 4, '#a63c36');
+      for (const d of [-1, 1]) { shape(g, INK, oval(d * 7 * s, -5 * s, 2.5, 3), 0); line(g, [[d * 5 * s, 10 * s], [d * 4 * s, 17 * s]], 3); }
+    });
   };
   crayon([[10, 336], [250, 328], [502, 338]], '#6f8f4a', 12);
   guy(90, 330, 1, '#2f7a74', 120); guy(180, 330, 1.05, '#5b3f7a', 140); guy(268, 330, 1, '#8a7a4a', 104); guy(344, 332, 0.8, '#d9822b', 76); guy(414, 332, 0.75, '#4a8a3a', 64);
-  if (awake) {   // you: in colours still fresh, drawn after everyone else
-    cold = false;
-    crayon([[478, 250], [478, 302]], '#5f9a4a', 17); crayon([[478, 302], [468, 332]], '#5f9a4a'); crayon([[478, 302], [489, 332]], '#5f9a4a'); crayon([[458, 280], [478, 264], [498, 280]], '#5f9a4a');
-    shape(g, '#5f9a4a', oval(478, 232, 17, 18), 5); shape(g, INK, oval(478, 228, 12, 5), 0); crayon([[464, 247], [492, 247]], '#e07a2a', 8);
-    cold = true;
-  }
   shape(g, '#f3c13a', oval(446, 62, 32, 32), 0); shape(g, awake ? 'rgb(203,191,168)' : '#f0e4c8', oval(458, 54, 27, 27), 0);
   g.fillStyle = '#2c1a1c'; for (const [x, y] of [[70, 60], [330, 70]]) { g.beginPath(); batPath(g, x, y, 1.3); g.fill(); }
 }, { awake });

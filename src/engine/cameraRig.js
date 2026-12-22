@@ -12,7 +12,7 @@ export class CameraRig {
     this.lookLift = 0;
     this.sinceLook = Infinity;   // seconds since the player last turned the camera
     this.fixedView = false;      // set by a world while it holds the camera on a fixed view (e.g. the ice cave's chamber)
-    this.turned = false;         // set each frame by a world whose walls turned the view (e.g. the castle's rooms)
+    this.turned = false;         // set each frame by a world whose walls turned the view (e.g. the Quiet House's rooms)
     this.held = null;            // the walking direction being held (see moveYaw)
   }
 

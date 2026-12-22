@@ -1,4 +1,4 @@
-// The portal that leads to the castle, as the world before it shows it. It must not give the castle away: just an old
+// The portal that leads to the Quiet House, as the world before it shows it. It must not give the house away: just an old
 // stone doorway, ivy grown over one side, with a lantern someone keeps lit on each.
 import * as THREE from 'three';
 import { mulberry32 } from '../../engine/noise.js';
