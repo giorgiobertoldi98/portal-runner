@@ -7,7 +7,7 @@ import { insideColliders } from '../engine/utils.js';
 import { tr } from '../i18n/i18n.js';
 import { Mood } from './quietHouse/mood.js';
 import { buildParlour } from './quietHouse/parlour.js';
-import { ParlourSound, AMBIENT, FOOTSTEP } from './quietHouse/parlourSound.js';
+import { ParlourSound, FOOTSTEP } from './quietHouse/parlourSound.js';
 import { createRoomCamera } from './quietHouse/roomCamera.js';
 import { createPortalFrame } from './quietHouse/portalFrame.js';
 
@@ -49,7 +49,7 @@ function build({ quality }) {
       canCall: () => false,   // the call never works in here: no ring, no hint
       test, doTest: () => mood.toggle(TEST_DELAY),
     },
-    audio: { ambient: AMBIENT, footstep: (x, z) => (room.onRug(x, z) ? FOOTSTEP.rug : FOOTSTEP.wood) },
+    audio: { ambient: { layers: [] }, footstep: (x, z) => (room.onRug(x, z) ? FOOTSTEP.rug : FOOTSTEP.wood) },
     update: (dt, t) => { mood.update(dt, t); room.update(dt, t); },
   };
 }
