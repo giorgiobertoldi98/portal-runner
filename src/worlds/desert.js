@@ -1,4 +1,4 @@
-// World 2 — Sands of the Pharaohs: golden-hour dunes, three great pyramids and a sphinx, a temple with painted
+// Sands of the Pharaohs: golden-hour dunes, three great pyramids and a sphinx, a temple with painted
 // walls and seated colossi, an oasis village, a bedouin camp, sandstone mesas, a buried pharaoh head, vultures
 // and dust devils. Monster: the Giant Scarab.
 import * as THREE from 'three';

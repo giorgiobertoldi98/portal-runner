@@ -12,10 +12,11 @@ export class CameraRig {
     this.lookLift = 0;
     this.sinceLook = Infinity;   // seconds since the player last turned the camera
     this.fixedView = false;      // set by a world while it holds the camera on a fixed view (e.g. the ice cave's chamber)
+    this.turned = false;         // set each frame by a world whose walls turned the view (e.g. the Quiet House's rooms)
     this.held = null;            // the walking direction being held (see moveYaw)
   }
 
-  // The heading the controls move you relative to. While the camera holds a fixed view, the heading is held from the
+  // The heading the controls move you relative to. While the camera holds a fixed view, or walls turn it, the heading is held from the
   // moment you start moving until you let go, clearly change direction or turn the camera yourself, so the camera
   // taking over (or swinging round as you leave) never bends your path. A hold started there carries on
   // after the camera goes back to following you, until one of those happens.
@@ -26,11 +27,12 @@ export class CameraRig {
       const turn = Math.atan2(Math.sin(dir - this.held.dir), Math.cos(dir - this.held.dir));
       if (Math.abs(turn) < 0.8) return this.held.yaw;
     }
-    this.held = this.fixedView ? { yaw: this.yaw, dir } : null;
+    this.held = this.fixedView || this.turned ? { yaw: this.yaw, dir } : null;
     return this.yaw;
   }
 
   snap(player) {
+    this.turned = false;
     this.yaw = player.heading + Math.PI;
     this.target = { x: player.position.x, y: player.position.y, z: player.position.z };
     this.compute(true, null);

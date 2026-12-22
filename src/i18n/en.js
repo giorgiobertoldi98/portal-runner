@@ -28,6 +28,8 @@ export default {
     safeRadius: { label: 'Portal safe radius', hint: 'In every world, inside this distance from the portal (the faint ring) hunters can\'t follow you or come in. 0 = no safe zone.' },
     lives: { label: 'Lives' },
     gemClearance: { label: 'Gem distance from the safe zone', hint: 'Gems are hidden at least this far beyond the edge of the portal safe zone. If the world has no room for it, they go in the best spot available.' },
+    pace: { label: 'Pace', hint: 'How fast everyone moves in this world, as a share of the base speed V.' },
+    camera: { label: 'Camera distance', hint: 'How far behind you the camera follows in this world.' },
     gems: { label: 'Gems needed', hint: 'Gems to bring to the portal. Exactly this many are hidden in the world.' },
   },
 

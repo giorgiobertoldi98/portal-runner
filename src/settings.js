@@ -4,8 +4,8 @@
 // A setting: { id, text, unit?, min, max, step, get() -> number, set(number), vars?() }
 //   text = the i18n key holding its { label, hint? } (see i18n/); vars() = live values its hint quotes
 //   unit = 'm' | 's' | 'mps' | 'pct' (i18n units)
-// General settings live here; per-level settings are "gems needed" plus whatever a world module exports
-// as `settings` (see worlds/registry.js), so adding a world never touches this file.
+// General settings live here; a world's settings are the tuning every world has (config.js, WORLD) plus whatever its
+// module exports as `settings` (see worlds/registry.js), so adding a world never touches this file.
 import { PLAYER, GAME, PORTAL, GEMS, carryText } from './config.js';
 import { WORLDS } from './worlds/registry.js';
 
@@ -32,18 +32,21 @@ export const GENERAL = [
   },
 ];
 
-export function levelSettings(index) {
-  const def = WORLDS[index];
-  const gems = {
-    id: 'gems', text: 'settings.gems', min: 1, max: 12, step: 1,
-    get: () => GAME.quotas[index], set: (v) => { GAME.quotas[index] = v; },
-  };
-  const clearance = {
-    id: 'gemClearance', text: 'settings.gemClearance', unit: 'm', min: 0, max: 150, step: 5,
-    get: () => GEMS.portalClearances[index], set: (v) => { GEMS.portalClearances[index] = v; },
-  };
-  return [gems, clearance, ...(def.settings || [])];
-}
+// the tuning every world has, each world with its own values
+const tune = (def, id, text, range, k = 1) => ({
+  id, text, ...range, get: () => +(def.tuning[id] * k).toFixed(4), set: (v) => { def.tuning[id] = v / k; },
+});
+const hasGems = WORLDS.map((def) => def.tuning.gems > 0);   // a world without gems yet has nothing to set or debug about them
+const perWorld = WORLDS.map((def, i) => [
+  ...(hasGems[i] ? [
+    tune(def, 'gems', 'settings.gems', { min: 1, max: 12, step: 1 }),
+    tune(def, 'gemClearance', 'settings.gemClearance', { unit: 'm', min: 0, max: 150, step: 5 }),
+  ] : []),
+  tune(def, 'pace', 'settings.pace', { unit: 'pct', min: 40, max: 150, step: 5 }, 100),
+  tune(def, 'camera', 'settings.camera', { unit: 'm', min: 3, max: 12, step: 0.1 }),
+  ...(def.settings || []),
+]);
+export const levelSettings = (index) => perWorld[index];
 
 // every setting with a unique storage key
 function all() {
@@ -86,7 +89,7 @@ const flag = (key, read, write) => {
 export const GENERAL_DEBUG = [
   { id: 'items', text: 'settings.debugItems', ...flag('pr-debug', () => DEBUG.items, (on) => { DEBUG.items = on; }) },
 ];
-const levelDebug = WORLDS.map((def) => [
+const levelDebug = WORLDS.map((def, i) => !hasGems[i] ? [] : [
   { id: 'gems', text: 'settings.debugGems', ...flag(`pr-debug-gems.${def.id}`, () => !!DEBUG.gems[def.id], (on) => { DEBUG.gems[def.id] = on; }) },
 ]);
 export const levelDebugSettings = (index) => levelDebug[index];

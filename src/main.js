@@ -94,8 +94,8 @@ class Game {
     this.renderer.setAnimationLoop(() => this.frame());
 
     // every world lends its colour to the landing view (title, illustration)
-    WORLDS.forEach((def, i) => document.documentElement.style.setProperty(`--w${i}`, def.theme.css));
-    document.documentElement.style.setProperty('--worlds', WORLDS.map((d) => d.theme.css).concat(WORLDS[0].theme.css).join(', '));
+    // mixed into the page's ink, and back to the first so the title's gradient loops
+    document.documentElement.style.setProperty('--worlds', [...WORLDS, WORLDS[0]].map((d) => `color-mix(in srgb, ${d.theme.css} 70%, var(--page-ink))`).join(', '));
 
     // draw the landing view and build the first world behind the loading screen, then show the menu
     document.getElementById('menu-art').innerHTML = menuIllustration(WORLDS);
@@ -140,6 +140,9 @@ class Game {
     const muteBtns = document.querySelectorAll('.btn-mute');
     const toggleMute = () => { this.audio.init(); this.audio.setMuted(!this.audio.muted); muteBtns.forEach((b) => b.classList.toggle('muted', this.audio.muted)); };
     muteBtns.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); }));
+    // a world's test button (only where its mechanics have one)
+    const tryOut = () => { if (this.state === 'playing' && !this.heldItem()) this.world.mechanics?.doTest?.(); };
+    document.getElementById('btn-test').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tryOut(); });
     addEventListener('keydown', (e) => {
       const live = this.state === 'playing' || this.state === 'frozen';
       // Space: put away what you hold up; else use the action within reach (take the note / map); else hold up the selected item
@@ -166,6 +169,7 @@ class Game {
       if (e.code === 'Escape' && this.state === 'menu' && !document.getElementById('screen-settings').classList.contains('hidden')) this.hud.showScreen('menu');
       if (e.code === 'Escape' && this.state === 'menu' && this.hud.showing('help')) this.closeHelp();
       if (e.code === 'KeyM') toggleMute();
+      if (e.code === 'KeyT' && !e.repeat) tryOut();
       if ((e.code === 'KeyQ' || e.code === 'KeyG') && this.state === 'playing' && !this.heldItem()) this.dropQueued = true;   // not while an item is held up: the game's controls are off
     });
     // tapping or clicking an item holds it up straight away (and selects it)
@@ -285,7 +289,6 @@ class Game {
   onResize() {
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.fov = 62;
-    this.rig.distance = 7.5;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth, innerHeight);
   }
@@ -321,18 +324,27 @@ class Game {
     const w = def.build({ quality: QUALITY });
     w.def = def;
     w.index = idx;
-    // one portal per level: it leads to the next level; the last one's leads to the path not yet drawn, in its own colours
-    const last = idx === WORLDS.length - 1;
-    const dest = last ? def : WORLDS[idx + 1];
-    const spot = w.portalSpots[0];
-    w.portal = createPortal({ dest, gem: def.gem, destIndex: last ? -1 : idx + 1, x: spot.x, y: w.heightAt(spot.x, spot.z), z: spot.z, heightAt: w.heightAt });
-    w.scene.add(w.portal.group);
-    w.colliders.push(...w.portal.colliders);
     w.gems = [];
-    w.monster = new Monster(w.createMonsterBody(), w.createMonsterBrain ? w.createMonsterBrain() : undefined);
-    w.monster.object.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    w.monster.object.visible = false;
-    w.scene.add(w.monster.object);
+    // the hunter: not every world has one
+    w.monster = null;
+    if (w.createMonsterBody) {
+      w.monster = new Monster(w.createMonsterBody(), w.createMonsterBrain ? w.createMonsterBrain() : undefined);
+      w.monster.object.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      w.monster.object.visible = false;
+      w.scene.add(w.monster.object);
+    }
+    // one portal per world: it leads to the next one; the last one's leads to the path not yet drawn, in its own colours.
+    // A world still being built may have no portal yet: you leave it from the pause card.
+    w.portal = null;
+    w.portalAt = w.portalSpots?.[0] ?? null;   // { x, z }, what the mechanics and the hunter are told
+    if (w.portalAt) {
+      const last = idx === WORLDS.length - 1;
+      const { x, z } = w.portalAt;
+      // the safe zone (its ring on the ground) exists only where there's a hunter to be safe from
+      w.portal = createPortal({ dest: last ? def : WORLDS[idx + 1], gem: def.gem, destIndex: last ? -1 : idx + 1, x, y: w.heightAt(x, z), z, heightAt: w.monster ? w.heightAt : null });
+      w.scene.add(w.portal.group);
+      w.colliders.push(...w.portal.colliders);
+    }
     this.renderer.compile(w.scene, this.camera);
     this.worlds.set(idx, w);
     return w;
@@ -345,13 +357,14 @@ class Game {
     w.gems = [];
     this.carried = [];
     this.player.setCarried(0);
-    this.quota = GAME.quotas[Math.min(w.index, GAME.quotas.length - 1)];
-    w.portal.setQuota(this.quota);
+    const tuning = w.def.tuning, pp = w.portalAt;
+    this.quota = tuning.gems;
+    w.portal?.setQuota(this.quota);
+    this.rig.distance = tuning.camera;   // before the explorer is placed: the camera snaps to it
     const count = this.quota + GEMS.extraPerLevel;
-    const pp = w.portal.position;
-    const portalGap = PORTAL.safeRadius + GEMS.portalClearances[Math.min(w.index, GEMS.portalClearances.length - 1)]; // measured from the portal's centre
+    const portalGap = this.safeRadius(w) + tuning.gemClearance; // measured from the portal's centre
     for (let i = 0; i < count; i++) {
-      const avoid = [{ x: pp.x, z: pp.z, d: portalGap },...w.gems.map((g) => ({ x: g.group.position.x, z: g.group.position.z, d: 40 }))];
+      const avoid = [...(pp ? [{ x: pp.x, z: pp.z, d: portalGap }] : []), ...w.gems.map((g) => ({ x: g.group.position.x, z: g.group.position.z, d: 40 }))];
       const s = findSpot(this.rng, w, { avoid });
       const gem = createGem(w.def.gem);
       gem.group.position.set(s.x, w.heightAt(s.x, s.z) + 1.3, s.z);
@@ -359,12 +372,15 @@ class Game {
       w.gems.push(gem);
     }
     this.base = this.baseSpot();
-    if (w.mechanics) w.mechanics.setup({ world: w, rng: this.rng, portal: { x: pp.x, z: pp.z }, base: this.base, gems: this.groundGemSpots() });
+    if (w.mechanics) w.mechanics.setup({ world: w, rng: this.rng, portal: pp, base: this.base, gems: this.groundGemSpots() });
     // props filed by area for the explorer's and the hunter's collisions: after the mechanics, which may move some (the ice hole's)
     w.grid = colliderGrid(w.colliders);
     if (DEBUG.items) w.mechanics?.grantAll?.();   // debug: start out holding everything this world lets you find
     if (DEBUG.gems[w.def.id]) for (const g of w.gems) this.carry(g);   // debug: start carrying every gem the portal needs
   }
+
+  // the portal's safe zone: none where nothing hunts you
+  safeRadius(w) { return w.monster ? PORTAL.safeRadius : 0; }
 
   // a gem off the ground and onto your back
   carry(g) {
@@ -409,7 +425,7 @@ class Game {
     if (!fromMenu) this.audio.whoosh();
     setTimeout(() => {
       const w = this.getWorld(idx);
-      if (this.world && this.world !== w) { this.world.monster.active = false; this.world.mechanics?.reset(); }
+      if (this.world && this.world !== w) { if (this.world.monster) this.world.monster.active = false; this.world.mechanics?.reset(); }
       this.world = w;
       this.level = idx;
       this.setupLevel(w);
@@ -451,12 +467,14 @@ class Game {
     }, fromMenu ? 250 : 600);
   }
 
+  // where you start and come back to after being caught: the world's own spot if it sets one (`start`), otherwise
   // in front of the portal, facing the middle of the world, just inside the edge of the safe zone (its ring)
   // so the first step out is the first step into danger. If the straight-ahead spot isn't walkable, swing around
   // the portal at the same distance; then try a little closer.
   baseSpot() {
-    const w = this.world, pp = w.portal.position;
-    const R = PORTAL.safeRadius;
+    const w = this.world, pp = w.portalAt;
+    if (w.start) return w.start;
+    const R = this.safeRadius(w);
     const edge = R > 0 ? Math.max(6, R - 1.5) : 9;   // never on the portal platform (~5.5 m)
     const ahead = Math.atan2(-pp.z, -pp.x);             // direction from the portal to the world centre
     for (const d of [edge, Math.max(6, edge - 1.5)]) {
@@ -470,23 +488,25 @@ class Game {
 
   spawnPlayerAndMonster() {
     const w = this.world;
-    const s = this.baseSpot();
-    this.player.place(s.x, s.z, w.heightAt(s.x, s.z), Math.atan2(-s.x, -s.z));
-    this.respawnNote = w.mechanics?.onRespawn ? w.mechanics.onRespawn({ base: s, heading: Math.atan2(-s.x, -s.z), player: this.player.position }) : null;
+    const s = this.baseSpot(), heading = s.heading ?? Math.atan2(-s.x, -s.z);
+    this.player.place(s.x, s.z, w.heightAt(s.x, s.z), heading);
+    this.respawnNote = w.mechanics?.onRespawn ? w.mechanics.onRespawn({ base: s, heading, player: this.player.position }) : null;
     this.rig.snap(this.player);
     // the monster appears at random, but never closer than the minimum distance
-    const m = findSpot(this.rng, w, { avoid: [{ x: s.x, z: s.z, d: GAME.monsterSpawnMinDist }] });
-    w.monster.reset(m.x, m.z, w, Math.atan2(s.x - m.x, s.z - m.z), this.rng);
-    this.growlTimer = 2;
+    if (w.monster) {
+      const m = findSpot(this.rng, w, { avoid: [{ x: s.x, z: s.z, d: GAME.monsterSpawnMinDist }] });
+      w.monster.reset(m.x, m.z, w, Math.atan2(s.x - m.x, s.z - m.z), this.rng);
+      this.growlTimer = 2;
+    } else this.hud.setDanger(0);
     this.resonance.reset();
   }
 
   updateGemHud() {
     const p = this.world.portal;
     this.hud.setWorld(worldText(this.world.def, 'name'));
-    this.hud.setGems(p.filled, p.quota, this.carried.length, p.active);
+    this.hud.setGems(p?.filled ?? 0, this.quota, this.carried.length, !!p?.active);
     this.hud.setDrop(this.carried.length > 0);
-    this.player.speedMul = carryFactor(this.carried.length);
+    this.player.speedMul = this.world.def.tuning.pace * carryFactor(this.carried.length);
   }
 
   // place a carried gem back on the ground, looking as it did before you found it (only a tool or being close lights it)
@@ -630,7 +650,7 @@ class Game {
         if (!this.heldItem()?.hold.pauses) this.state = 'playing';
       }
       this.world.update(dt, t, this.camera, this.player.position);
-      this.world.portal.update(dt, t);
+      this.world.portal?.update(dt, t);
       for (const g of this.world.gems) if (g.state === 'ground') g.update(dt, t);
     }
     this.renderer.render(this.world.scene, this.camera);
@@ -655,7 +675,7 @@ class Game {
     this.input.walkOnly = this.shot.active;   // a room with a fixed shot is too small to run in
     const move = this.input.getMove();
     const moving = Math.hypot(move.x, move.y) > 0.1;
-    this.player.update(dt, move, this.rig.moveYaw(move), w, null, (k) => this.audio.footstep(w.audio.footstep, k));
+    this.player.update(dt, move, this.rig.moveYaw(move), w, null, (k) => this.audio.footstep(typeof w.audio.footstep === 'function' ? w.audio.footstep(P.x, P.z) : w.audio.footstep, k));
     // the camera swings behind the explorer while walking, but not when walking backward (S): the explorer turns to face
     // the camera and walks straight towards it, instead of the camera chasing round in a circle. It also waits until the
     // explorer has finished turning to its walking direction (e.g. S then W), so it doesn't wobble while the heading sweeps round.
@@ -700,7 +720,7 @@ class Game {
     if (w.mechanics) {
       const mctx = {
         player: P, camera: this.camera, audio: this.audio, hud: this.hud, growl: w.audio.growl, touch: isTouch,
-        enabled: !w.portal.active, gems: this.groundGemSpots(), portal: { x: w.portal.position.x, z: w.portal.position.z }, base: this.base,
+        enabled: !w.portal?.active, gems: this.groundGemSpots(), portal: w.portalAt, base: this.base,
       };
       w.mechanics.update(dt, t, mctx);
       // a contextual action within reach (the glacier: take the map from its crate), used with Space, a click or the action button
@@ -708,20 +728,25 @@ class Game {
       if (this.actionQueued) { this.actionQueued = false; if (act && w.mechanics.doAction) w.mechanics.doAction(mctx); }
       this.hud.setAction(w.mechanics.action ? w.mechanics.action() : null);
     } else this.hud.setAction(null);
-    const d = w.monster.update(dt, { player: this.player, world: w, rng: this.rng, signals: w.mechanics ? w.mechanics.signals : null, portal: { x: w.portal.position.x, z: w.portal.position.z } });
-    const danger = w.monster.danger(d);
-    this.hud.setDanger(danger);
-    this.growlTimer -= dt;
-    if (this.growlTimer <= 0) {
-      this.audio.growl(w.audio.growl, Math.pow(clamp(1 - d / 140, 0, 1), 1.4));
-      this.growlTimer = 2.5 + Math.random() * 3 + (d / 40);
+    this.hud.setTest(w.mechanics?.test?.());
+    let d = Infinity, danger = 0;   // how far the hunter is, and how strongly its cues warn you; without one, never near
+    if (w.monster) {
+      d = w.monster.update(dt, { player: this.player, world: w, rng: this.rng, signals: w.mechanics ? w.mechanics.signals : null, portal: w.portalAt });
+      danger = w.monster.danger(d);
+      this.hud.setDanger(danger);
+      this.growlTimer -= dt;
+      if (this.growlTimer <= 0) {
+        this.audio.growl(w.audio.growl, Math.pow(clamp(1 - d / 140, 0, 1), 1.4));
+        this.growlTimer = 2.5 + Math.random() * 3 + (d / 40);
+      }
+      if (d < w.monster.body.radius + PLAYER.radius + 0.35) { this.caught(); return; }
     }
-    if (d < w.monster.body.radius + PLAYER.radius + 0.35) { this.caught(); return; }
 
     // drop (Q key or the touch button)
     if (this.dropQueued) { this.dropQueued = false; this.dropGem(); }
 
     // Resonance Call
+    const portal = w.portal, portalOpen = !!portal?.active;
     const ground = w.gems.filter((g) => g.state === 'ground');
     // portal open: no call at all (no ring, no trail) until the next world.
     // holding the last needed gem: the ring still appears, but it lights no gems and shows no direction.
@@ -730,13 +755,13 @@ class Game {
     const callOk = !w.mechanics?.canCall || w.mechanics.canCall();
     const stillNow = !moving && this.player.speed < 0.4;
     this.stillTime = stillNow ? (this.stillTime || 0) + dt : 0;
-    if (callOk && !this.callTaught && !w.portal.active) { this.callTaught = true; setTimeout(() => this.state === 'playing' && this.hud.toast(CALL_HINT(), 4200), 4600); }
-    if (w.portal.active || !callOk) {
+    if (callOk && !this.callTaught && !portalOpen) { this.callTaught = true; setTimeout(() => this.state === 'playing' && this.hud.toast(CALL_HINT(), 4200), 4600); }
+    if (portalOpen || !callOk) {
       if (this.resonance.radius > 0 || this.resonance.trailTarget) this.resonance.reset();
       for (const g of ground) g.litTarget = 0;
       this.hud.setCall(false);
     } else {
-      const noneNeeded = w.portal.filled + this.carried.length >= w.portal.quota;
+      const noneNeeded = (portal?.filled ?? 0) + this.carried.length >= this.quota;
       const still = !moving && this.player.speed < 0.4;
       if (noneNeeded) {
         this.resonance.trailTarget = null;
@@ -766,10 +791,31 @@ class Game {
       g.update(dt, t);
     }
 
-    // portal: feed carried gems, then step through
-    const portal = w.portal;
+    const pd = portal ? dist2D(portal.position, P) : Infinity;
+    if (portal && this.usePortal(portal, pd, dt, t)) return;
+
+    w.update(dt, t, this.camera, P);
+    this.syncItems();
+    const steps = this.input.consumeWheel();
+    if (steps && !this.heldItem()) this.selectItem(this.itemSel + steps);
+    if (!this.hasMap() && this.mapView.open) this.putAway();
+    if (this.mapView.open) {
+      this.mapView.draw(w, {
+        player: P, heading: this.player.heading, gems: this.groundGemSpots(), t,
+        portal: w.portalAt, ...(w.mechanics?.mapMarks ? w.mechanics.mapMarks() : {}),
+      });
+    }
+    this.audio.update(dt, {
+      danger, intensity: Math.pow(clamp(1 - d / 130, 0, 1), 1.15),
+      portalProximity: clamp(1 - pd / 35, 0, 1), portalFreq: portal?.dest.theme.hum,
+      gemNear: near, call: this.resonance.radius / CALL.maxRadius, charging: this.resonance.charging,
+    });
+  }
+
+  // the portal, pd metres from you: feed it the gems you carry, then step through. True when you left through it.
+  usePortal(portal, pd, dt, t) {
+    const w = this.world, P = this.player.position;
     portal.update(dt, t);
-    const pd = dist2D(portal.position, P);
     if (pd < PORTAL.insertRadius && this.carried.length && portal.filled < portal.quota) {
       this.insertTimer -= dt;
       if (this.insertTimer <= 0) {
@@ -780,12 +826,11 @@ class Game {
         this.player.setCarried(this.carried.length);
         this.audio.insert(portal.filled);
         const done = portal.insert();
-        if (!done && w.mechanics?.onGemInserted) w.mechanics.onGemInserted({ player: P, audio: this.audio, hud: this.hud, gems: this.groundGemSpots(), portal: { x: portal.position.x, z: portal.position.z }, base: this.base });
+        if (!done && w.mechanics?.onGemInserted) w.mechanics.onGemInserted({ player: P, audio: this.audio, hud: this.hud, gems: this.groundGemSpots(), portal: w.portalAt, base: this.base });
         if (done) {
           portal.activate();
           // the hunter vanishes: you are free to roam until you choose to step through
-          w.monster.active = false;
-          w.monster.object.visible = false;
+          if (w.monster) { w.monster.active = false; w.monster.object.visible = false; }
           this.hud.setDanger(0);
           this.audio.activate();
           if (this.level === 0) this.hud.toast(tr('toast.portalOpen'), 3200);   // only the first world's portal says it
@@ -793,29 +838,11 @@ class Game {
         this.updateGemHud();
       }
     } else this.insertTimer = 0.15;
-    if (portal.active && portal.contains(P)) {
-      this.hud.setCall(false);
-      if (this.solo || this.level + 1 >= Math.min(GAME.openWorlds, WORLDS.length)) { this.beyond(); return; }
-      this.enterLevel(this.level + 1);
-      return;
-    }
-
-    w.update(dt, t, this.camera, P);
-    this.syncItems();
-    const steps = this.input.consumeWheel();
-    if (steps && !this.heldItem()) this.selectItem(this.itemSel + steps);
-    if (!this.hasMap() && this.mapView.open) this.putAway();
-    if (this.mapView.open) {
-      this.mapView.draw(w, {
-        player: P, heading: this.player.heading, gems: this.groundGemSpots(), t,
-        portal: { x: portal.position.x, z: portal.position.z }, ...(w.mechanics?.mapMarks ? w.mechanics.mapMarks() : {}),
-      });
-    }
-    this.audio.update(dt, {
-      danger, intensity: Math.pow(clamp(1 - d / 130, 0, 1), 1.15),
-      portalProximity: clamp(1 - pd / 35, 0, 1), portalFreq: portal.dest.theme.hum,
-      gemNear: near, call: this.resonance.radius / CALL.maxRadius, charging: this.resonance.charging,
-    });
+    if (!portal.active || !portal.contains(P)) return false;
+    this.hud.setCall(false);
+    if (this.solo || this.level + 1 >= Math.min(GAME.openWorlds, WORLDS.length)) this.beyond();
+    else this.enterLevel(this.level + 1);
+    return true;
   }
 }
 

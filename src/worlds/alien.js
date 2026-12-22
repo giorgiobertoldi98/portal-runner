@@ -1,4 +1,4 @@
-// World 3 — Xenoterra: an alien planet at dusk — terraced violet plains with glowing veins, giant mushrooms,
+// Xenoterra: an alien planet at dusk — terraced violet plains with glowing veins, giant mushrooms,
 // crystals, pools, a crashed saucer, a colossal skeleton, a ringed monolith, basalt hex columns, erupting
 // geysers, swaying coral and tentacle plants, sky mantas and floating islands. Monster: the Void Jelly.
 import * as THREE from 'three';

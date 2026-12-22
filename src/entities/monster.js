@@ -92,8 +92,8 @@ export class Monster {
     this.safe = portalSafe || !!(world.isSheltered && world.isSheltered(player.position));
     const cmd = this.brain.think(dt, this, { ...ctx, dist: d, safe: this.safe });
     const near = world.grid ? world.grid.near(this.pos.x, this.pos.z, LOOK + this.body.radius + 1) : world.colliders;   // the props it could see ahead or touch
-    // ease between speeds so state changes don't snap
-    this.speed = lerp(this.speed, cmd.speed, 1 - Math.exp(-3 * dt));
+    // ease between speeds so state changes don't snap; a world's pace slows or quickens you and its hunter alike
+    this.speed = lerp(this.speed, cmd.speed * world.def.tuning.pace, 1 - Math.exp(-3 * dt));
     const want = this.steer(Math.atan2(cmd.tx - this.pos.x, cmd.tz - this.pos.z), Math.hypot(cmd.tx - this.pos.x, cmd.tz - this.pos.z), near, world.hunterKeepOut, dt);
     this.heading = dampAngle(this.heading, want, cmd.turn ?? 5, dt);
     this.pos.x += Math.sin(this.heading) * this.speed * dt;

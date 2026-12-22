@@ -3,6 +3,8 @@
 import { soundRandom } from './testMode.js';
 import { Music } from './music.js';
 
+const OPEN = 20000, MUFFLED = 1100;   // Hz let through normally, and when fully muffled
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
@@ -27,7 +29,8 @@ export class AudioEngine {
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4;
     this.master.connect(comp); comp.connect(ctx.destination);
-    this.mix = this.gain(this.level, this.master); // every bus goes through here (see setLevel)
+    this.muffler = this.filter('lowpass', OPEN, 0); this.muffler.connect(this.master);
+    this.mix = this.gain(this.level, this.muffler); // every bus goes through here (see setLevel, setMuffle)
 
     this.sfx = this.gain(1.0, this.mix);
     this.amb = this.gain(0.8, this.mix);
@@ -77,6 +80,9 @@ export class AudioEngine {
     this.muted = m;
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
   }
+
+  // Everything heard as if through a door: 0 = clear, 1 = muffled. Whoever muffles must put it back to 0.
+  setMuffle(k) { if (this.ctx) this.muffler.frequency.setTargetAtTime(OPEN * (MUFFLED / OPEN) ** k, this.ctx.currentTime, 0.1); }
 
   // Overall level of all sound (sfx, ambient, music), smoothed. The menu track is written quiet, so a run
   // plays at a lower level (AUDIO.runLevel) to sit close to it. Safe to call before init().
@@ -139,7 +145,8 @@ export class AudioEngine {
   setAmbient(def, music = null) {
     if (!this.ctx) { this.pendingAmbient = [def, music]; return; }
     const ctx = this.ctx, now = ctx.currentTime;
-    if (this.ambient && this.ambient.def === def) { if (music) this.soundtrack.play(music); return; } // already playing
+    if (music) this.soundtrack.play(music); else this.soundtrack.stop();   // a world may have no music of its own
+    if (this.ambient && this.ambient.def === def) return; // already playing
     if (this.ambient) {
       const old = this.ambient;
       old.out.gain.setTargetAtTime(0, now, 0.4);
@@ -151,7 +158,6 @@ export class AudioEngine {
     this.buildLayers(def.layers, out, nodes);
     out.gain.setTargetAtTime(1, now + 0.3, 0.8);
     this.ambient = { def, out, nodes };
-    if (music) this.soundtrack.play(music);
   }
 
   // Sound layers described as data (same format as world ambients) -> nodes feeding `out`.

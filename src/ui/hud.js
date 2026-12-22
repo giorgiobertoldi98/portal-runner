@@ -20,6 +20,7 @@ export class HUD {
       items: $('items'), itemLabel: $('item-label'), itemName: $('item-name'),
       mapBtn: $('btn-map'), noteBtn: $('btn-note'), endTitle: $('end-title'), endText: $('end-text'), endStats: $('end-stats'), joystick: $('joystick'),
     };
+    this.test = $('btn-test');
     this.itemBtns = { note: this.el.noteBtn, map: this.el.mapBtn };   // item id -> its button
     this.bannerTimer = null;
     this.toastTimer = null;   // set while a toast shows, fades or waits out the gap after it
@@ -47,6 +48,7 @@ export class HUD {
     // how many you carry shows only on Drop gem
     this.el.dropN.textContent = carrying ? String(carrying) : '';
     this.el.hud.classList.toggle('portal-open', open);
+    this.el.hud.classList.toggle('no-gems', !quota);   // a world without gems: the chip is just its name
   }
 
   // radius in metres, k = 0..1 of max; found = gems inside the ring
@@ -111,6 +113,17 @@ export class HUD {
     // taking an item shows that item's own icon, copied from its button so the two can never differ
     const item = this.itemBtns[a.icon];
     this.el.actIcon.innerHTML = item ? item.querySelector('svg').outerHTML : ICONS[a.icon] || ICONS.hand;
+  }
+
+  // a world's test button: { id, label, waiting }, or nothing
+  setTest(b) {
+    const id = b?.id ?? null;
+    if (this.testId === id) return;
+    this.testId = id;
+    this.test.classList.toggle('hidden', !b);
+    if (!b) return;
+    this.test.firstElementChild.textContent = b.label;
+    this.test.classList.toggle('waiting', b.waiting);
   }
 
   setDrop(on) {

@@ -7,17 +7,20 @@ This repo is the only home of the project: the code and its docs here are the so
 ## Read first, every session
 `docs/GAME.md` is the game as designed: concept, design principles, mechanics and tuning. Read it before working on anything, and follow every design principle it lists when designing something new.
 
+What belongs to one world alone is in `docs/worlds/<id>.md`. Read a world's file only when the work concerns that world, and before touching it; don't load them otherwise.
+
 @docs/GAME.md
 
 ## Documentation: where knowledge lives
 Each kind of knowledge has one home, so no file grows into a dump and each note loads only when it's needed. These rules hold however the code is organised; apply them as the repo changes.
 - **The design doc** (`docs/GAME.md`): the game as the player experiences it and as the designer intends it. Ideas, principles, rules, mechanics, tuning values with their reasons. No implementation: no file or function names, no CSS, no pixel sizes.
+- **A world's design file** (`docs/worlds/<id>.md`): the same kind of knowledge, for one world only (its look, places, hunter, mechanics, items, toasts, own settings and values). What two worlds share goes in the design doc instead. A new world gets its own file, listed in the design doc. Never import these files with `@`: that would load them every session.
 - **This file**: how we work, the non-negotiables, a short map of the code, and the engineering rules that apply across the whole codebase.
 - **Scoped notes**: the rules a part of the code must keep, and why. A `CLAUDE.md` in the folder it concerns (it loads automatically when that folder's files are read). A path-scoped rule in `.claude/rules/` only for a topic that spans several folders or root files. Scoped notes state contracts and invariants; they don't describe what the code already says.
 - **Code comments**: the why behind a single file or function.
 - **Sorting test**: would a player or the designer notice if this changed? Then it goes in the design doc. If only a programmer would, it goes next to the code, or nowhere if the code already makes it clear.
 - **Principles**: a game-design principle (stated by Giorgio, or implied by feedback that goes beyond one feature) goes in the design doc's Design principles. A principle about how code or docs are written goes here.
-- **Same commit**: a change updates its docs in the same commit: the design doc for a change in design, behaviour or tuning; the nearest scoped note or comment for a technical one.
+- **Same commit**: a change updates its docs in the same commit: the design doc or the world's file for a change in design, behaviour or tuning; the nearest scoped note or comment for a technical one.
 - **Current state only**: every doc describes how things are now. No history, no "previously", no references to past implementations: git history is the changelog.
 - **Move, don't lose**: when trimming or reorganising docs, each fact lands in its new home or is confirmed as readable from the code before it's removed.
 - **Few notes**: create a scoped note only when an area has several rules worth knowing, never for a single fact. Each starts with one line saying what it covers. When code moves, its note moves with it; a note whose area is gone is deleted or merged.

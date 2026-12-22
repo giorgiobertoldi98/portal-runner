@@ -31,6 +31,8 @@ export default {
     safeRadius: { label: 'Raggio sicuro del portale', hint: 'In ogni mondo, entro questa distanza dal portale (l\'anello) i cacciatori non possono seguirti né entrare. 0 = nessuna zona sicura.' },
     lives: { label: 'Vite' },
     gemClearance: { label: 'Distanza delle gemme dalla zona sicura', hint: 'Le gemme sono nascoste almeno a questa distanza oltre il bordo della zona sicura. Se nel mondo non c\'è spazio, finiscono nel punto migliore disponibile.' },
+    pace: { label: 'Andatura', hint: 'Quanto ci si muove veloci in questo mondo, come quota della velocità base V.' },
+    camera: { label: 'Distanza della telecamera', hint: 'Quanto lontano ti segue la telecamera in questo mondo.' },
     gems: { label: 'Gemme necessarie', hint: 'Le gemme da portare al portale. Nel mondo ne sono nascoste esattamente altrettante.' },
   },
 
