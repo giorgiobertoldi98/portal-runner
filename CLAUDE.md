@@ -2,7 +2,7 @@
 
 The Explorer is Giorgio's personal 3D browser game (Three.js): gem hunting across worlds connected by portals.
 
-This repo is the only home of the project: the code and its docs here are the source of truth. There is no claude.ai Project or artifact to keep in sync. Work may happen from Claude Code in VS Code or from the Claude app, so always commit and push finished work, and start from the latest dev (see Working style).
+This repo is the only home of the project: the code and its docs here are the source of truth. Work may happen from Claude Code in VS Code, the Claude app or a claude.ai project; none of them keeps knowledge of its own (no project memory, files or artifacts to keep in sync), so always commit and push finished work, and start from the latest dev (see Working style).
 
 ## Read first, every session
 `docs/GAME.md` is the game as designed: concept, design principles, mechanics and tuning. Read it before working on anything, and follow every design principle it lists when designing something new.
@@ -21,7 +21,8 @@ Each kind of knowledge has one home, so no file grows into a dump and each note 
 - **Sorting test**: would a player or the designer notice if this changed? Then it goes in the design doc. If only a programmer would, it goes next to the code, or nowhere if the code already makes it clear.
 - **Principles**: a game-design principle (stated by Giorgio, or implied by feedback that goes beyond one feature) goes in the design doc's Design principles. A principle about how code or docs are written goes here.
 - **Same commit**: a change updates its docs in the same commit: the design doc or the world's file for a change in design, behaviour or tuning; the nearest scoped note or comment for a technical one.
-- **Current state only**: every doc describes how things are now. No history, no "previously", no references to past implementations: git history is the changelog.
+- **Current state only**: every doc describes how things are now. No history, no "previously", no references to past implementations: git history is the changelog. The one exception is open points (next).
+- **Open points**: an idea or question not settled or not built yet may be kept in its world's design file, as an entry starting "**Open point**" that says what is still to be decided or built. Nothing in it counts as decided until Giorgio says so. Once it's settled and built, the entry goes and the result is described like everything else; if it's dropped, the entry just goes.
 - **Move, don't lose**: when trimming or reorganising docs, each fact lands in its new home or is confirmed as readable from the code before it's removed.
 - **Few notes**: create a scoped note only when an area has several rules worth knowing, never for a single fact. Each starts with one line saying what it covers. When code moves, its note moves with it; a note whose area is gone is deleted or merged.
 - **Watch for drift**: a design-doc section that starts naming code, or keeps growing, gets trimmed; a scoped note that starts restating the code gets cut.
