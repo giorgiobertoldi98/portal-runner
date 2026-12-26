@@ -1,5 +1,5 @@
-// The Quiet House — the home of a family of vampires, seen only from inside: an evening that never ends, firelight and
-// drawn curtains. It has two looks, the family asleep and awake, kept by one mood for the whole house
+// The Quiet House — the home of a family of human-like creatures, seen only from inside: an evening that never ends,
+// firelight and drawn curtains. It has two looks, the family asleep and awake, kept by one mood for the whole house
 // (quietHouse/mood.js). So far it is one room, the parlour, with no portal, gems or family to be seen yet.
 // Its rooms are built in quietHouse/.
 import * as THREE from 'three';
