@@ -4,7 +4,7 @@
 
 - **The name** (Italian: "La Casa Quieta") gives nothing away, and nor may anything else outside it, Settings included: no text or colour says who lives here.
 
-The home of a family of vampires: mum, dad, grandpa and two children, a boy and a girl. You are always inside it, and never see it from outside.
+The home of a family of human-like creatures: mum, dad, grandpa and two children, a boy and a girl. You are always inside it, and never see it from outside.
 - **Two looks**: the family **asleep** (warm, comforting, the traces of a simple life) and the family **awake** (more sinister). They are very distinct without being exaggerated: awake it is still their home, never a horror set. The light does the obvious part; two or three small things, found afterwards, do the rest. The whole house is in one look at a time.
 - **Only the house changes for now**: the family isn't seen in either look.
 - **The change** takes a couple of seconds: every light sinks almost to dark, and what they come back up on is the other look. Things that moved have moved while it was dark.
@@ -20,7 +20,7 @@ The home of a family of vampires: mum, dad, grandpa and two children, a boy and 
 - **The family is in the things they left**: their portrait over the hearth; an armchair each for mum (teal), dad (wine) and grandpa (olive, with his patchwork and knitting); a game of chess half played on a low table between cushions; paintings of a picnic under the moon and of grandpa fishing; the children's drawing, their heights marked by the door over far too many years, a rocking horse, blocks, and a toy chest shaped like a coffin.
 - **In every picture they are dozing**, warm and rosy, with small smiles: in the portrait they nodded off while being painted, heads together, a patchwork blanket over their knees and the cat on top; the picnic has turned into a nap; grandpa's hat has slipped over his eyes in the boat.
 - **Open point, the children in the pictures**: the paintings and the children's drawing still show two boys; they are to be redrawn as a boy and a girl.
-- **Quiet hints of what they are**: a mirror kept covered, curtains drawn tight, those years by the door.
+- **Quiet hints that they are not quite human**: a mirror kept covered, curtains drawn tight, those years by the door.
 - Also there: a wall of books with a ladder, a tall clock, a gramophone, a music box on the sideboard, a cat asleep near the fire.
 - **Sound**: the crackle of the fire (never a steady rush, which sounds like wind), the clock ticking with its pendulum, the music box playing a slow lullaby and resting between rounds, and someone snoring a floor away. Each is louder as you come near its place. There is no other music. Steps are soft on the rug and knock on the boards.
 
