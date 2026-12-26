@@ -220,7 +220,7 @@ export function buildParlour({ mood, shadowMap = 1024 }) {
   tb.rod(0.1, 0.15, 0.03, 0.42, 0.55, -0.36, CREAM, { n: 12 }); for (const [x, z] of [[0.4, -0.4], [0.46, -0.33], [0.38, -0.31]]) tb.rod(0.045, 0.045, 0.02, x, 0.575, z, 0xb87a3e, { n: 8, rx: 0.2 });
   for (const [x, z, c, r] of [[-0.75, 0.75, OCHRE, 0.2], [0.8, 0.85, PLUM, -0.3]]) { kit.soft(0.72, 0.3, 0.72, x, 0.18, z, c, { ry: r }); kit.ball(0.045, x, 0.33, z, CREAM, 1, 0.6, 1); round(x, z, 0.4); ground(x, z, 1.2, 1.2, 0, 0.034); }
 
-  // the cat, who isn't a vampire and doesn't care
+  // the cat, an ordinary one, asleep in both looks
   const cat = new Kit(rng);
   cat.ball(0.3, 0, 0.14, 0, 0x2b2430, 1.15, 0.62, 0.95); cat.ball(0.145, 0.25, 0.16, 0.16, 0x322a38, 1, 0.85, 1);
   for (const s of [-1, 1]) cat.add(new THREE.ConeGeometry(0.05, 0.1, 4), 0x2b2430, m4(0.27 + s * 0.06, 0.3, 0.16 - s * 0.06, 0, 0.6, 0));
@@ -339,7 +339,7 @@ export function buildParlour({ mood, shadowMap = 1024 }) {
   marks.position.set(1.0, 1.32, Z - 0.268); marks.rotation.y = Math.PI;
   kit.soft(1.5, 0.05, 0.8, 0, 0.02, Z - 0.75, 0x6f7a52);
 
-  // a mirror this family has no use for, under a sheet
+  // a mirror kept under a sheet
   const mir = kit.at(-2.75, 0, Z, Math.PI);
   mir.box(1.15, 2.3, 0.1, 0, 1.4, 0.3, GOLD, { rx: -0.07, r: 0.04 }); mir.ball(0.16, 0, 2.62, 0.22, GOLD, 1.5, 1, 0.6); mir.box(0.95, 2.05, 0.02, 0, 1.4, 0.36, 0x8fa9ae, { rx: -0.07, r: 0 });
   for (const s of [-1, 1]) mir.box(0.1, 0.5, 0.5, s * 0.5, 0.2, 0.35, DARK, { r: 0.03 });
@@ -365,7 +365,7 @@ export function buildParlour({ mood, shadowMap = 1024 }) {
   const twirl = add(dancer.mesh()); twirl.position.set(3.4, 1.18, Z - 0.38); animated.push((dt) => { twirl.rotation.y += dt * mood.mix(0.9, 0.55); });   // awake, she slows down with the tune
   for (const [x, w, h, c] of [[-0.42, 0.2, 0.26, GOLD], [-0.68, 0.26, 0.2, 0x7a5232]]) { sb.box(w, h, 0.03, x, 1.0 + h / 2, 0.34, c, { rx: -0.16 }); sb.box(w - 0.06, h - 0.06, 0.01, x, 1.0 + h / 2, 0.358, 0xd8c6a0, { rx: -0.16, r: 0 }); sb.ball(0.035, x, 1.02 + h / 2, 0.36, 0x4a3a3a, 1, 1.2, 0.3, 0); }
 
-  // the boys' corner: a toy chest of the shape they know best, a horse, a castle of blocks
+  // the boys' corner: a toy chest shaped like a coffin, a horse, a castle of blocks
   const chest = kit.at(-4.75, 0, Z - 0.62, Math.PI);
   const six = (s) => { const o = new THREE.Shape(); [[-0.3, 0.85], [0.3, 0.85], [0.44, 0.4], [0.27, -0.85], [-0.27, -0.85], [-0.44, 0.4]].forEach(([x, y], i) => (i ? o.lineTo(x * s, y * s) : o.moveTo(x * s, y * s))); return o; };
   const slab = (s, h, bevel = 0.02) => new THREE.ExtrudeGeometry(six(s), { depth: h, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1 });

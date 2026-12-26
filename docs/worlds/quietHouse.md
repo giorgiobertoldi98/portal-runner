@@ -6,6 +6,9 @@
 
 The home of a family of human-like creatures: mum, dad, grandpa and two children, a boy and a girl. You are always inside it, and never see it from outside.
 - **Two looks**: the family **asleep** (warm, comforting, the traces of a simple life) and the family **awake** (more sinister). They are very distinct without being exaggerated: awake it is still their home, never a horror set. The light does the obvious part; two or three small things, found afterwards, do the rest. The whole house is in one look at a time.
+- **Open point, things that say "vampires"**: the family are human-like creatures who don't drink blood, but several things already in the parlour point to vampires. For each one, still to be decided: keep it (it works for these creatures too, or as a false lead), change it, or drop it.
+  - Plain signs: the toy chest shaped like a coffin, the bats in the wallpaper and in the children's drawing, the little bat wings on the music box dancer, the dark red drink in the two mugs by the game of chess.
+  - Signs only when seen together: the covered mirror, the curtains drawn tight, the picnic by moonlight (its moon red when they are awake), the pale faces and slightly pointed ears in the pictures, the heights by the door marked over far too many years.
 - **Only the house changes for now**: the family isn't seen in either look.
 - **The change** takes a couple of seconds: every light sinks almost to dark, and what they come back up on is the other look. Things that moved have moved while it was dark.
 - **Open point, how and when they wake**: what brings the change on (something you do, something you carry, a moment), whether you see it happen or come back to find it done, whether it is sudden or gradual, what warns you (a sound, the light dropping, the family in the pictures waking first), and whether they go back to sleep. To be decided once both looks are right; the way the change looks now is only a first try.

@@ -228,7 +228,7 @@ export const familyPortrait = (awake) => canvas(1024, 768, (g, w, h) => {
   if (awake) for (const p of [mum, dad, grandpa, elder, younger, [...cat, 0.6, {}]]) gaze(g, p);
 }, { awake });
 
-// a picnic, at the only hour that suits them, and the nap after it
+// a picnic by moonlight, and the nap after it
 export const moonPicnic = (awake) => canvas(768, 512, (g, w, h) => {
   const rng = mulberry32(21);
   const sky = g.createLinearGradient(0, 0, 0, 340); sky.addColorStop(0, awake ? '#07070d' : '#26345a'); sky.addColorStop(1, awake ? '#35232c' : '#8a86a8');
