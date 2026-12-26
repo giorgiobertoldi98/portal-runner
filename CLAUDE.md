@@ -4,6 +4,8 @@ The Explorer is Giorgio's personal 3D browser game (Three.js): gem hunting acros
 
 This repo is the only home of the project: the code and its docs here are the source of truth. Work may happen from Claude Code in VS Code, the Claude app or a claude.ai project; none of them keeps knowledge of its own (no project memory, files or artifacts to keep in sync), so always commit and push finished work, and start from the latest dev (see Working style).
 
+The one exception is the Quiet House's high-level design, which Giorgio works on in a [design notebook](https://claude.ai/artifact/GMGUSqtaFLHKHahDtTmEuA): it may be ahead of `docs/worlds/quietHouse.md`, holds no technical details, and goes into that file only when Giorgio says so.
+
 ## Read first, every session
 `docs/GAME.md` is the game as designed: concept, design principles, mechanics and tuning. Read it before working on anything, and follow every design principle it lists when designing something new.
 
